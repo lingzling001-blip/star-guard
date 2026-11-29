@@ -1,35 +1,63 @@
-# 星光守护站 MVP 起步包
+# 星光守护站 · Star Guard
 
-## 包含内容
-- `index.html`：黑金风格公开网站原型，可本地打开体验。
-- `supabase_schema.sql`：证据线索、附件、审核日志和管理员表的初始结构草案。
+当前仓库包含静态前端、Supabase 数据库结构和公开投稿 Edge Function。
 
-## 当前原型的限制
-1. 表单数据仅保存在当前浏览器 localStorage，不会上传服务器。
-2. “审核工作台”只是本地演示，不具备真实身份验证或管理员权限保护。
-3. 没有自动抓取微博、抖音或小红书内容。
-4. 举报按钮不会替用户向平台提交投诉；用户需自行进入平台官方渠道。
-5. 请勿把前端原型直接当作生产环境部署。
+## 当前后端架构
+- GitHub Pages：静态网站前端。
+- Supabase Auth：管理员邮箱/密码登录。
+- Supabase Postgres：线索数据、审核状态和审核日志。
+- Supabase Edge Function：公开投稿入口，服务端校验、Turnstile 验证和每 IP 每小时最多 5 次限流。
+- Cloudflare Turnstile：反自动化验证。
+- Supabase Storage：私有证据 bucket（当前仅管理员可访问）。
 
-## 正式上线前必须完成
-- 建立 Supabase 项目，执行并审查 SQL。
-- 使用服务端 API / Supabase Edge Function 接收投稿；不要把 service-role key 放进浏览器。
-- 增加管理员身份认证、RLS 策略、速率限制、验证码、恶意文件扫描和审计日志。
-- 证据附件使用私有 Storage bucket，限制类型和大小，生成短时签名链接。
-- 增加隐私政策、内容规则、投诉/申诉/删除入口、保存期限和数据处理说明。
-- 只有在取得平台许可和必要授权后，才接入对应开放接口；不得绕过登录、验证码、访问控制或平台反爬机制。
+## 必须由站点所有者完成的一次性配置
+代码已提交，但尚未连接到真实 Supabase 项目。需要你自己的 Supabase 和 Cloudflare 配置；不要把密钥发在聊天或提交到 GitHub。
 
-## 官方平台资料入口
-- 微博开放平台：https://open.weibo.com/
-- 微博人身权益投诉：https://service.account.weibo.com/rights/person
-- 抖音开放平台：https://open.douyin.com/
-- 抖音侵权举报指引：https://sf3-cdn-tos.douyinstatic.com/obj/ies-hotsoon-draft/douyin_agreement/c19de4c3-1288-4136-a606-f876475ed3c0.html
-- 小红书开放平台：https://openaccount.xiaohongshu.com/docs/api-reference
-- 小红书权利保护中心：https://ipp.xiaohongshu.com/pro
+### 1. 创建 Supabase 项目
+在 https://supabase.com/dashboard 创建项目，然后打开 SQL Editor，完整执行仓库中的 `supabase_schema.sql`。
 
-## 建议的上线架构
-浏览器前端 -> 服务端校验 / Edge Function -> Supabase Postgres + 私有 Storage
-后台管理员 -> 身份认证 -> 审核状态变更 -> 审计日志
+### 2. 创建 Cloudflare Turnstile
+在 https://dash.cloudflare.com/ 创建 Turnstile widget，把允许域名设为 `lingzling001-blip.github.io`，记录 Site Key 和 Secret Key。
 
-## 内容治理原则
-仅针对具体公开内容进行核验，不按观点或粉丝立场给账号贴“黑粉”标签；不公开私人身份信息；不组织批量举报、骚扰、刷量或站外限流。对争议内容提供来源、上下文、申诉与纠错机制。
+### 3. 配置前端公开参数
+编辑 `supabase-config.js`，填入 `SUPABASE_URL`、`SUPABASE_ANON_KEY`（Publishable/anon key）和 `TURNSTILE_SITE_KEY`。
+这里只能放公开客户端 key。绝对不要放 service_role key、数据库密码或 Turnstile Secret Key。
+
+### 4. 部署投稿 Edge Function
+安装 Supabase CLI 并登录，在仓库目录执行：
+
+```bash
+supabase login
+supabase link --project-ref YOUR_PROJECT_REF
+supabase secrets set SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY TURNSTILE_SECRET_KEY=YOUR_TURNSTILE_SECRET RATE_LIMIT_PEPPER=YOUR_LONG_RANDOM_SECRET ALLOWED_ORIGIN=https://lingzling001-blip.github.io
+supabase functions deploy submit-report --no-verify-jwt
+```
+
+Supabase 平台会提供 `SUPABASE_URL`。Edge Function 使用 service role key 写入数据库；它只存在于 Supabase 服务端 secrets，不能放进前端。
+
+### 5. 创建管理员账号
+在 Supabase Dashboard → Authentication → Users 中邀请或创建管理员账号。然后在 SQL Editor 执行下面语句，把邮箱替换为你的管理员邮箱：
+
+```sql
+update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb)
+  || '{"star_guard_role":"admin"}'::jsonb
+where email = 'YOUR_ADMIN_EMAIL';
+```
+
+退出并重新登录网站后台，让新 JWT 带上管理员角色。只有 `app_metadata.star_guard_role=admin` 的账号可以查看线索和审核日志。
+
+## 上线前检查
+- GitHub Pages 部署完成后，打开网站测试 Turnstile 是否显示。
+- 用无痕窗口提交一条测试线索；应在 Supabase `evidence_reports` 表中出现 `pending` 记录。
+- 用管理员账号登录审核工作台，测试状态更新和 `review_audit_log` 自动记录。
+- 普通账号应无法查看后台数据；匿名用户也不能直接读取数据库。
+- 检查 Supabase Auth 密码策略、备份、日志、告警和项目地区/数据跨境要求。
+- 建立隐私政策、数据保留期限、删除/申诉渠道及内容治理流程。
+
+## 重要限制
+1. 当前公开档案列表没有开放公共数据库读取，避免未经筛选的提交内容被公开。后续应另建只返回最少必要字段的安全视图或 API。
+2. 附件上传没有开放给投稿者；私有 bucket 仅管理员可访问。不要让用户上传身份证件、住址、私信等敏感资料。
+3. URL 仅被格式校验并作为证据来源记录；系统不会抓取、验证或自动举报链接内容。
+4. 不组织批量举报、骚扰、曝光私人身份或针对正常批评的恶意举报。
+5. 这是后端起步实现，不代表完成了独立安全审计。正式承载真实用户数据前，应做渗透测试、隐私评估和法律审查。
