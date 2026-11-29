@@ -44,13 +44,11 @@ drop policy if exists "public can read verified reports" on public.evidence_repo
 drop policy if exists "admins can read all reports" on public.evidence_reports;
 drop policy if exists "admins can update reports" on public.evidence_reports;
 drop policy if exists "public can submit reports" on public.evidence_reports;
+drop policy if exists "public can submit pending reports" on public.evidence_reports;
 drop policy if exists "admins can read reports" on public.evidence_reports;
 drop policy if exists "admins can update reports" on public.evidence_reports;
 drop policy if exists "admins can read audit log" on public.review_audit_log;
 
-create policy "public can submit pending reports"
-on public.evidence_reports for insert to anon, authenticated
-with check(status='pending' and reviewer_id is null and reviewed_at is null);
 create policy "admins can read reports"
 on public.evidence_reports for select to authenticated
 using(public.is_star_guard_admin());
@@ -64,7 +62,6 @@ using(public.is_star_guard_admin());
 
 -- Explicit grants: no public reads, no public updates/deletes, no audit-log writes.
 revoke all on public.evidence_reports from anon, authenticated;
-grant insert(platform,content_url,category,description,source_note) on public.evidence_reports to anon, authenticated;
 grant select on public.evidence_reports to authenticated;
 grant update(status) on public.evidence_reports to authenticated;
 revoke all on public.review_audit_log from anon, authenticated;
