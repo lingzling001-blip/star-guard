@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星光守护站 · 王橹杰</title>
+<style>
+:root{--bg:#11100d;--panel:#1c1913;--panel2:#262116;--gold:#d9b76e;--gold2:#f0dba8;--muted:#b9ad95;--line:#51432a;--ink:#f7f0e2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#2a2418 0,#11100d 48%);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Microsoft Yahei",sans-serif}
+header{padding:24px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);background:#11100dee;position:sticky;top:0;backdrop-filter:blur(12px);z-index:3}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid var(--gold);border-radius:12px;display:grid;place-items:center;color:var(--gold);font-size:22px}
+h1,h2,h3,p{margin-top:0}h1{font-size:20px;margin-bottom:0;color:var(--gold2)}.sub{font-size:11px;letter-spacing:2px;color:var(--muted)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}button,.tab{border:1px solid var(--line);background:var(--panel);color:var(--muted);padding:9px 13px;border-radius:10px;cursor:pointer;font:inherit}button:hover,.tab.active{border-color:var(--gold);color:var(--gold2);background:var(--panel2)}
+main{max-width:1100px;margin:auto;padding:26px 20px 60px}.hero{border:1px solid var(--line);border-radius:20px;padding:34px;background:linear-gradient(120deg,#272114,#14120f 65%);position:relative;overflow:hidden}.hero:after{content:"✦";position:absolute;right:8%;top:10px;font-size:160px;color:#d9b76e14}.eyebrow{color:var(--gold);letter-spacing:3px;font-size:11px}.hero h2{font-size:clamp(30px,5vw,48px);line-height:1.15;color:var(--gold2);margin:12px 0}.hero p{color:var(--muted);max-width:620px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}.card{background:linear-gradient(145deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px}.metric{font-size:30px;color:var(--gold2);font-weight:700}.muted{color:var(--muted);font-size:13px}.view{display:none}.view.active{display:block}.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+label{display:block;color:var(--gold2);font-size:13px;margin:12px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#100f0c;color:var(--ink);font:inherit}textarea{min-height:110px;resize:vertical}.primary{background:var(--gold);color:#19140a;border:0;font-weight:700}.primary:hover{background:var(--gold2);color:#19140a}.pill{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:3px 9px;color:var(--gold2);font-size:11px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.record{border-top:1px solid var(--line);padding:14px 0}.notice{border-left:3px solid var(--gold);padding:12px 15px;background:#2a2418;border-radius:0 10px 10px 0;color:var(--muted)}a{color:var(--gold2)}footer{text-align:center;border-top:1px solid var(--line);padding:24px;color:var(--muted);font-size:12px}
+@media(max-width:600px){header{position:static}.hero{padding:24px}.row{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><div class="mark">✦</div><div><h1>星光守护站</h1><div class="sub">STAR GUARD · WANG LUJIE</div></div></div>
+ <nav>
+  <button class="tab active" data-view="home">首页</button><button class="tab" data-view="submit">提交线索</button><button class="tab" data-view="archive">线索档案</button><button class="tab" data-view="guide">官方举报指南</button><button class="tab" data-view="admin">审核工作台</button>
+ </nav>
+</header>
+<main>
+<section id="home" class="view active">
+ <div class="hero"><div class="eyebrow">A STAR WORTH PROTECTING</div><h2>以热爱为名，<br>守护星光。</h2><p>面向王橹杰粉丝的公开信息核验与官方举报辅助站。记录公开内容、核对事实、整理证据；不组织围攻，不操纵外部平台流量。</p><span class="pill">无需会员 · 公开访问</span></div>
+ <div class="grid">
+  <div class="card"><div class="muted">待审核线索</div><div class="metric" id="pendingCount">0</div><div class="muted">当前浏览器演示数据</div></div>
+  <div class="card"><div class="muted">已核验线索</div><div class="metric" id="verifiedCount">0</div><div class="muted">需管理员人工确认</div></div>
+  <div class="card"><div class="muted">支持平台</div><div class="metric">3</div><div class="muted">微博 · 抖音 · 小红书</div></div>
+ </div>
+ <div class="notice">重要原则：仅处理具体公开内容及其可核验事实，不建立“黑粉账号名单”，不按立场给个人贴标签。投诉应由有权利基础的当事人或授权代理人提交。</div>
+ <div class="grid">
+  <div class="card"><h3>公开内容线索</h3><p class="muted">提交具体帖子链接、内容类型及事实说明。</p><button class="primary" onclick="show('submit')">提交线索</button></div>
+  <div class="card"><h3>证据与核验</h3><p class="muted">保留原始链接、采集时间、来源和审核记录。</p><button onclick="show('archive')">查看档案</button></div>
+  <div class="card"><h3>官方举报</h3><p class="muted">查看平台官方入口，由用户本人完成提交。</p><button onclick="show('guide')">查看指南</button></div>
+ </div>
+</section>
+<section id="submit" class="view">
+ <h2>提交公开内容线索</h2><p class="muted">请提交具体内容，不要提交私人住址、电话、身份证件、私信或其他非公开资料。</p>
+ <form id="reportForm">
+  <div class="formgrid"><div><label>平台</label><select name="platform" required><option>微博</option><option>抖音</option><option>小红书</option></select></div>
+  <div><label>内容类型</label><select name="category" required><option>疑似不实信息</option><option>辱骂或人身攻击</option><option>冒充官方或艺人</option><option>骚扰或威胁</option><option>疑似侵权内容</option><option>其他，待核验</option></select></div></div>
+  <label>公开内容链接</label><input name="url" type="url" placeholder="https://..." required>
+  <label>内容说明与待核实事实</label><textarea name="description" required placeholder="请说明原文具体内容、上下文、为何需要核验，以及可供核对的事实依据。请避免推测账号背后身份或动机。"></textarea>
+  <label>证据来源说明（可选）</label><input name="source" placeholder="例如：公开页面、官方声明链接等">
+  <p class="muted">演示版本仅将数据保存在本机浏览器，不会上传服务器。正式上线前需要接入服务端、反垃圾校验及隐私告知。</p>
+  <button class="primary" type="submit">提交待审核</button>
+ </form><div id="formMsg" class="notice" hidden></div>
+</section>
+<section id="archive" class="view"><h2>线索档案</h2><p class="muted">默认仅展示已审核通过的内容；本地原型暂以演示状态呈现。</p><div id="archiveList" class="card">目前没有已审核公开的档案。</div></section>
+<section id="guide" class="view">
+ <h2>平台官方举报指南</h2>
+ <div class="card"><h3>微博</h3><p class="muted">单条微博、评论或用户主页可使用站内举报入口；人身权益投诉按权利类型提交材料。</p><p><a target="_blank" rel="noopener" href="https://service.account.weibo.com/rights/person">微博人身权益投诉</a> · <a target="_blank" rel="noopener" href="https://service.account.weibo.com/rights/my">投诉进度查询</a></p></div>
+ <div class="card"><h3>抖音</h3><p class="muted">可在视频、图文、评论或账号页面使用举报入口。涉及侵权时，按平台指引提交权利证明及证据。</p><p><a target="_blank" rel="noopener" href="https://sf3-cdn-tos.douyinstatic.com/obj/ies-hotsoon-draft/douyin_agreement/c19de4c3-1288-4136-a606-f876475ed3c0.html">抖音侵权举报指引</a></p></div>
+ <div class="card"><h3>小红书</h3><p class="muted">权利人或授权代理人可通过官方权利保护中心按权利类型提交材料并查询进度。</p><p><a target="_blank" rel="noopener" href="https://ipp.xiaohongshu.com/pro">小红书权利保护中心</a></p></div>
+ <div class="notice">请准确选择违规类别。对一般观点分歧、批评或负面评价，不应仅因不喜欢而举报。不得组织批量举报或虚假投诉。</div>
+</section>
+<section id="admin" class="view">
+ <h2>审核工作台（本地演示）</h2><p class="muted">正式环境必须使用独立管理员账号、服务端权限校验和操作审计；不能依靠前端按钮隐藏来保护后台。</p>
+ <div id="adminList" class="card">暂无待审核线索。</div>
+</section>
+</main>
+<footer>STAR GUARD · 粉丝自发信息整理项目 · 非王橹杰本人或其所属机构官方网站<br>尊重事实、尊重隐私、反对网暴。</footer>
+<script>
+const KEY='star_guard_demo_reports_v1';
+let reports=JSON.parse(localStorage.getItem(KEY)||'[]');
+function save(){localStorage.setItem(KEY,JSON.stringify(reports));render()}
+function show(id){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===id));render()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>show(b.dataset.view)));
+document.getElementById('reportForm').addEventListener('submit',e=>{
+ e.preventDefault();const f=new FormData(e.target);const url=String(f.get('url')||'');
+ try{const u=new URL(url);if(!['http:','https:'].includes(u.protocol))throw 0}catch{alert('请填写有效的公开网页链接');return}
+ reports.unshift({id:Date.now(),platform:f.get('platform'),category:f.get('category'),url,description:f.get('description'),source:f.get('source'),status:'待审核',created:new Date().toLocaleString()});
+ save();e.target.reset();const m=document.getElementById('formMsg');m.hidden=false;m.textContent='线索已保存到当前浏览器的演示数据中。正式版本需接入服务器后才能由管理员跨设备审核。';
+});
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ document.getElementById('pendingCount').textContent=reports.filter(r=>r.status==='待审核').length;
+ document.getElementById('verifiedCount').textContent=reports.filter(r=>r.status==='已核验').length;
+ const pending=reports.filter(r=>r.status==='待审核');
+ document.getElementById('adminList').innerHTML=pending.length?pending.map(r=>`<div class="record"><div class="row"><b>${esc(r.platform)} · ${esc(r.category)}</b><span class="pill">${esc(r.status)}</span></div><p class="muted">${esc(r.created)} · ${esc(r.url)}</p><p>${esc(r.description)}</p><button onclick="review(${r.id},'已核验')">标记已核验</button> <button onclick="review(${r.id},'需补充')">要求补充</button> <button onclick="review(${r.id},'已驳回')">驳回</button></div>`).join(''):'暂无待审核线索。';
+ const verified=reports.filter(r=>r.status==='已核验');
+ document.getElementById('archiveList').innerHTML=verified.length?verified.map(r=>`<div class="record"><b>${esc(r.platform)} · ${esc(r.category)}</b><p>${esc(r.description)}</p><a href="${esc(r.url)}" target="_blank" rel="noopener">查看原始公开内容</a></div>`).join(''):'目前没有已审核公开的档案。';
+}
+function review(id,status){reports=reports.map(r=>r.id===id?{...r,status}:r);save()}
+render();
+</script>
+</body></html>
