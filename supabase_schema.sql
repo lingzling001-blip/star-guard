@@ -114,5 +114,32 @@ commit;
 -- Sign out and back in to refresh the JWT. Never set this claim from client-side user_metadata.
 --
 -- Public read/archive is intentionally disabled. Build a privacy-reviewed, minimal public view/API later.
--- Before production, add CAPTCHA/Turnstile, server-side rate limits, URL abuse controls,
--- deletion/appeal workflow, retention policy, backups and monitoring.
+-- Rate-limit storage and RPC: only the Edge Function service role may call this.
+create table if not exists public.submission_rate_limits (
+ ip_hash text primary key,
+ window_started_at timestamptz not null,
+ request_count integer not null default 1
+);
+alter table public.submission_rate_limits enable row level security;
+revoke all on public.submission_rate_limits from anon, authenticated;
+revoke all on public.submission_rate_limits from public;
+
+create or replace function public.consume_star_guard_quota(p_ip_hash text)
+returns boolean language plpgsql security definer set search_path=''
+as $
+declare allowed boolean;
+begin
+ insert into public.submission_rate_limits(ip_hash,window_started_at,request_count)
+ values(p_ip_hash,now(),1)
+ on conflict(ip_hash) do update set
+  window_started_at=case when public.submission_rate_limits.window_started_at < now()-interval '1 hour' then now() else public.submission_rate_limits.window_started_at end,
+  request_count=case when public.submission_rate_limits.window_started_at < now()-interval '1 hour' then 1 else public.submission_rate_limits.request_count+1 end;
+ select request_count <= 5 into allowed from public.submission_rate_limits where ip_hash=p_ip_hash;
+ return coalesce(allowed,false);
+end;
+$;
+revoke all on function public.consume_star_guard_quota(text) from public, anon, authenticated;
+grant execute on function public.consume_star_guard_quota(text) to service_role;
+
+-- Before production, configure Turnstile, URL abuse controls, deletion/appeal workflow,
+-- retention policy, backups, monitoring, and restrict Edge Function CORS to your site domain.
