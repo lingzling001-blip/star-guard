@@ -123,7 +123,7 @@ revoke all on public.submission_rate_limits from public;
 
 create or replace function public.consume_star_guard_quota(p_ip_hash text)
 returns boolean language plpgsql security definer set search_path=''
-as $
+as $function$
 declare allowed boolean;
 begin
  insert into public.submission_rate_limits(ip_hash,window_started_at,request_count)
@@ -134,7 +134,7 @@ begin
  select request_count <= 5 into allowed from public.submission_rate_limits where ip_hash=p_ip_hash;
  return coalesce(allowed,false);
 end;
-$;
+$function$;
 revoke all on function public.consume_star_guard_quota(text) from public, anon, authenticated;
 grant execute on function public.consume_star_guard_quota(text) to service_role;
 
