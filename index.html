@@ -61,7 +61,7 @@ main{max-width:1160px;margin:auto;padding:34px 24px 76px}.view{display:none;anim
   <div class="field"><label for="url">公开内容链接 *</label><input id="url" name="url" type="url" placeholder="https://..." autocomplete="url" required><div class="help">仅填写无需登录即可访问的公开页面链接；不要提交私信、群聊或私人资料。</div></div>
   <div class="field"><label for="description">内容说明与待核实事实 *</label><textarea id="description" name="description" minlength="10" maxlength="2000" required placeholder="请描述公开内容的具体表述、发布时间或上下文，以及需要核实的事实。请区分亲眼所见与个人判断。"></textarea><div class="help">10–2000 字。请勿填写电话号码、住址、身份证件等个人敏感信息。</div></div>
   <div class="field"><label for="source">补充来源（选填）</label><input id="source" name="source" maxlength="500" placeholder="例如：相关官方声明或公开报道链接"></div>
-  <div class="notice">当前版本为前端演示：提交内容只保存在此浏览器，不会上传服务器，也不会自动向任何平台举报。</div>
+  <div class="field"><label>反垃圾验证 *</label><div class="cf-turnstile" data-sitekey="YOUR_CLOUDFLARE_TURNSTILE_SITE_KEY" data-callback="onTurnstileSuccess"></div><div class="help">完成验证后才能提交。若验证框未显示，请稍后刷新页面。</div></div><input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px"><div class="notice">正式提交将通过安全服务端写入云端数据库；本页面不会保存或展示其他提交者的线索。</div>
   <div class="form-actions"><button class="btn btn-primary" type="submit">提交待复核</button><button class="btn" type="reset">清空表单</button></div>
  </form></div>
 </section>
@@ -81,14 +81,19 @@ main{max-width:1160px;margin:auto;padding:34px 24px 76px}.view{display:none;anim
 </section>
 <section id="admin" class="view">
  <div class="page-head"><h2 class="page-title">审核工作台</h2><p class="page-intro">仅用于本机演示数据的状态整理。</p></div>
- <div class="notice admin-banner"><strong>安全提醒：</strong>当前没有真实管理员登录、服务器权限控制或审计日志。任何访问者都可能操作本机数据，请勿用于处理真实敏感线索或当作正式后台。</div>
- <div class="toolbar"><input class="search" id="adminSearch" type="search" placeholder="搜索待复核线索…" aria-label="搜索待复核线索"><select id="adminStatus" aria-label="筛选状态"><option value="">全部状态</option><option>待复核</option><option>已复核</option><option>需补充</option><option>不予收录</option></select><button class="btn btn-small" id="exportBtn" type="button">导出本机数据</button></div>
- <div class="card" id="adminList"></div>
+ <div class="card" id="adminLoginCard"><form id="adminLoginForm"><div class="field"><label for="adminEmail">管理员邮箱</label><input id="adminEmail" type="email" autocomplete="username" required></div><div class="field"><label for="adminPassword">密码</label><input id="adminPassword" type="password" autocomplete="current-password" required></div><button class="btn btn-primary" type="submit">安全登录</button><p class="help">仅限已在 Supabase Auth 中创建并由站点所有者授予管理员角色的账号。</p></form></div>
+ <div id="adminPanel" hidden><div class="row" style="display:flex;justify-content:space-between;gap:12px;margin:14px 0"><span id="adminIdentity" class="tag">已登录</span><button class="btn btn-small" id="adminSignOut" type="button">退出登录</button></div><div class="toolbar"><input class="search" id="adminSearch" type="search" placeholder="搜索线索…" aria-label="搜索线索"><select id="adminStatus" aria-label="筛选状态"><option value="">全部状态</option><option value="pending">待审核</option><option value="needs_more_info">需补充</option><option value="verified">已核验</option><option value="rejected">已驳回</option><option value="removed">已移除</option></select><button class="btn btn-small" id="refreshAdmin" type="button">刷新</button></div><div class="card" id="adminList"></div><h3 style="color:var(--gold2);margin-top:24px">审核日志</h3><div class="card" id="auditList"></div></div>
 </section>
 </main>
 <footer class="footer"><strong>STAR GUARD · 星光守护站</strong><br>粉丝自发信息整理项目 · 非艺人本人或其所属机构官方网站<br>尊重事实、尊重隐私、反对网络暴力</footer>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
-<script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { SUPABASE_URL, SUPABASE_ANON_KEY, TURNSTILE_SITE_KEY, isBackendConfigured } from "./supabase-config.js";
+const supabase = isBackendConfigured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let turnstileToken = "";
+window.onTurnstileSuccess = token => { turnstileToken = token; };
 const KEY='star_guard_demo_reports_v1';
 let reports=[];
 try{const parsed=JSON.parse(localStorage.getItem(KEY)||'[]');reports=Array.isArray(parsed)?parsed:[]}catch{reports=[]}
@@ -101,8 +106,16 @@ function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;'
 function validPublicUrl(raw){try{const u=new URL(raw);return ['http:','https:'].includes(u.protocol)&&!['localhost','127.0.0.1'].includes(u.hostname)}catch{return false}}
 function statusClass(s){return s==='已复核'?'status-ok':s==='待复核'?'status-wait':'status-other'}
 function recordMarkup(r,admin=false){return '<article class="record"><div class="record-top"><div class="record-title">'+esc(r.platform)+' · '+esc(r.category)+'</div><span class="status '+statusClass(r.status)+'">'+esc(r.status)+'</span></div><div class="record-meta">'+esc(r.created)+' · <a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">打开原始公开链接 ↗</a></div><div class="record-desc">'+esc(r.description)+'</div>'+(r.source?'<div class="record-meta">补充来源：'+esc(r.source)+'</div>':'')+(admin?'<div class="form-actions"><button class="btn btn-small" onclick="review('+Number(r.id)+',\'已复核\')">标记已复核</button><button class="btn btn-small" onclick="review('+Number(r.id)+',\'需补充\')">需补充</button><button class="btn btn-small btn-danger" onclick="review('+Number(r.id)+',\'不予收录\')">不予收录</button></div>':'')+'</article>'}
-$('reportForm').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.currentTarget);const url=String(f.get('url')||'').trim();const desc=String(f.get('description')||'').trim();if(!validPublicUrl(url)){toast('请填写有效的公开网页链接（http 或 https）。');return}if(desc.length<10){toast('请补充至少 10 个字的事实说明。');return}reports.unshift({id:Date.now(),platform:f.get('platform'),category:f.get('category'),url,description:desc,source:String(f.get('source')||'').trim(),status:'待复核',created:new Date().toLocaleString('zh-CN')});persist();e.currentTarget.reset();toast('已保存到当前浏览器的演示数据。')});
-function review(id,status){reports=reports.map(r=>r.id===id?{...r,status}:r);persist();toast('本机演示状态已更新。')}
+$('reportForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabase){toast('后端尚未配置：请先填写 supabase-config.js。');return}if(!turnstileToken){toast('请先完成反垃圾验证。');return}const f=new FormData(e.currentTarget);const {data,error}=await supabase.functions.invoke('submit-report',{body:{platform:f.get('platform'),category:f.get('category'),content_url:String(f.get('url')||'').trim(),description:String(f.get('description')||'').trim(),source_note:String(f.get('source')||'').trim(),turnstile_token:turnstileToken,website:String(f.get('website')||'')}});if(error||!data?.ok){toast(data?.error||error?.message||'提交失败，请稍后重试。');return}e.currentTarget.reset();turnstileToken='';if(window.turnstile)window.turnstile.reset();toast('线索已安全提交，等待管理员审核。')});
+const statusNames={pending:'待审核',needs_more_info:'需补充',verified:'已核验',rejected:'已驳回',removed:'已移除'};
+let adminUser=null;
+async function loadAdmin(){if(!supabase){toast('请先配置 Supabase 项目参数。');return}const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user){$('adminLoginCard').hidden=false;$('adminPanel').hidden=true;return}if(user.app_metadata?.star_guard_role!=='admin'){await supabase.auth.signOut();toast('该账号没有管理员权限。');return}adminUser=user;$('adminLoginCard').hidden=true;$('adminPanel').hidden=false;$('adminIdentity').textContent=user.email+' · 管理员';await refreshAdmin()}
+async function refreshAdmin(){if(!adminUser)return;const q=($('adminSearch').value||'').trim();const status=$('adminStatus').value;let query=supabase.from('evidence_reports').select('id,platform,category,content_url,description,source_note,status,created_at,reviewed_at').order('created_at',{ascending:false}).limit(200);if(status)query=query.eq('status',status);if(q)query=query.or('platform.ilike.%'+q+'%,category.ilike.%'+q+'%,description.ilike.%'+q+'%');const {data,error}=await query;if(error){$('adminList').textContent='读取失败：'+error.message;return}const escHtml=esc;$('adminList').innerHTML=data?.length?data.map(r=>'<article class="record"><div class="record-top"><b>'+escHtml(r.platform)+' · '+escHtml(r.category)+'</b><span class="status">'+escHtml(statusNames[r.status]||r.status)+'</span></div><div class="record-meta">'+escHtml(new Date(r.created_at).toLocaleString('zh-CN'))+' · <a href="'+escHtml(r.content_url)+'" target="_blank" rel="noopener noreferrer">打开原始公开链接 ↗</a></div><div class="record-desc">'+escHtml(r.description)+'</div>'+(r.source_note?'<div class="record-meta">补充来源：'+escHtml(r.source_note)+'</div>':'')+'<div class="form-actions"><button class="btn btn-small" data-review="'+r.id+'" data-status="verified">标记已核验</button><button class="btn btn-small" data-review="'+r.id+'" data-status="needs_more_info">需补充</button><button class="btn btn-small btn-danger" data-review="'+r.id+'" data-status="rejected">驳回</button></div></article>').join(''):'<div class="empty">暂无符合条件的线索</div>';const {data:logs}=await supabase.from('review_audit_log').select('id,report_id,old_status,new_status,created_at').order('created_at',{ascending:false}).limit(50);$('auditList').innerHTML=logs?.length?logs.map(l=>'<div class="record"><div>'+escHtml(statusNames[l.old_status]||'新建')+' → <b>'+escHtml(statusNames[l.new_status]||l.new_status)+'</b></div><div class="record-meta">'+escHtml(new Date(l.created_at).toLocaleString('zh-CN'))+' · '+escHtml(l.report_id)+'</div></div>').join(''):'<div class="empty">暂无审核日志</div>'}
+$('adminLoginForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabase){toast('请先配置 Supabase。');return}const {error}=await supabase.auth.signInWithPassword({email:$('adminEmail').value,password:$('adminPassword').value});if(error){toast('登录失败：'+error.message);return}await loadAdmin()});
+$('adminSignOut').addEventListener('click',async()=>{await supabase.auth.signOut();adminUser=null;$('adminPanel').hidden=true;$('adminLoginCard').hidden=false;toast('已安全退出。')});
+$('refreshAdmin').addEventListener('click',refreshAdmin);$('adminSearch').addEventListener('input',refreshAdmin);$('adminStatus').addEventListener('change',refreshAdmin);
+$('adminList').addEventListener('click',async e=>{const b=e.target.closest('[data-review]');if(!b)return;const {error}=await supabase.from('evidence_reports').update({status:b.dataset.status}).eq('id',b.dataset.review);if(error){toast('审核失败：'+error.message);return}toast('审核状态已更新，日志已记录。');await refreshAdmin()});
+
 function render(){
  $('pendingCount').textContent=reports.filter(r=>r.status==='待复核').length;
  $('verifiedCount').textContent=reports.filter(r=>r.status==='已复核').length;
@@ -116,5 +129,6 @@ function render(){
 ['archiveSearch','archivePlatform','adminSearch','adminStatus'].forEach(id=>$(id).addEventListener('input',render));
 $('exportBtn').addEventListener('click',()=>{if(!reports.length){toast('当前没有可导出的数据。');return}const blob=new Blob([JSON.stringify(reports,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='star-guard-demo-export.json';a.click();URL.revokeObjectURL(url);toast('已导出当前浏览器中的演示数据。')});
 render();
+if(supabase)loadAdmin();
 </script>
 </body></html>
