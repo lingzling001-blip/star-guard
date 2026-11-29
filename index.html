@@ -45,7 +45,7 @@ main{max-width:1160px;margin:auto;padding:34px 24px 76px}.view{display:none;anim
 <main>
 <section id="home" class="view active">
  <div class="hero"><div class="eyebrow">A STAR WORTH PROTECTING</div><h2>让事实被看见，<br>让热爱有边界。</h2><p>一个用于整理公开内容、核对事实与查找平台官方维权渠道的粉丝自发项目。以事实为依据，以理性为准则，不组织围攻，不侵犯他人隐私。</p><div class="hero-actions"><button class="btn btn-primary" onclick="show('submit')">＋ 提交公开线索</button><button class="btn" onclick="show('guide')">查看官方渠道 ↗</button><span class="tag">✦ 理性记录 · 尊重事实</span></div></div>
- <div class="stats"><div class="stat"><div class="stat-label">待复核线索</div><div class="stat-value" id="pendingCount">0</div><div class="stat-foot">当前设备的演示数据</div></div><div class="stat"><div class="stat-label">已复核线索</div><div class="stat-value" id="verifiedCount">0</div><div class="stat-foot">不代表平台认定违规</div></div><div class="stat"><div class="stat-label">官方平台入口</div><div class="stat-value">03</div><div class="stat-foot">微博 · 抖音 · 小红书</div></div></div>
+ <div class="stats"><div class="stat"><div class="stat-label">本机演示待复核</div><div class="stat-value" id="pendingCount">0</div><div class="stat-foot">当前设备的演示数据</div></div><div class="stat"><div class="stat-label">本机演示已复核</div><div class="stat-value" id="verifiedCount">0</div><div class="stat-foot">不代表平台认定违规</div></div><div class="stat"><div class="stat-label">官方平台入口</div><div class="stat-value">03</div><div class="stat-foot">微博 · 抖音 · 小红书</div></div></div>
  <div class="section-head"><div><h2>快速入口</h2><p>选择你需要的服务</p></div></div>
  <div class="quick-grid">
   <article class="quick-card"><div class="quick-icon">＋</div><h3>提交公开线索</h3><p>提交具体公开页面链接与待核实事实，帮助整理信息来源。</p><button class="btn btn-small" onclick="show('submit')">开始提交 →</button></article>
@@ -124,12 +124,8 @@ function render(){
  const q=($('archiveSearch')?.value||'').toLowerCase();const platform=$('archivePlatform')?.value||'';
  const archived=reports.filter(r=>r.status==='已复核'&&(!platform||r.platform===platform)&&[r.platform,r.category,r.description].join(' ').toLowerCase().includes(q));
  $('archiveList').innerHTML=archived.length?archived.map(r=>recordMarkup(r)).join(''):'<div class="empty"><div class="empty-icon">✧</div>暂无符合条件的已复核条目</div>';
- const aq=($('adminSearch')?.value||'').toLowerCase();const status=$('adminStatus')?.value||'';
- const admin=reports.filter(r=>(!status||r.status===status)&&[r.platform,r.category,r.description].join(' ').toLowerCase().includes(aq));
- $('adminList').innerHTML=admin.length?admin.map(r=>recordMarkup(r,true)).join(''):'<div class="empty"><div class="empty-icon">✧</div>暂无符合条件的线索</div>';
 }
-['archiveSearch','archivePlatform','adminSearch','adminStatus'].forEach(id=>$(id).addEventListener('input',render));
-$('exportBtn').addEventListener('click',()=>{if(!reports.length){toast('当前没有可导出的数据。');return}const blob=new Blob([JSON.stringify(reports,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='star-guard-demo-export.json';a.click();URL.revokeObjectURL(url);toast('已导出当前浏览器中的演示数据。')});
+['archiveSearch','archivePlatform'].forEach(id=>$(id).addEventListener('input',render));
 render();
 if(supabase)loadAdmin();
 </script>
