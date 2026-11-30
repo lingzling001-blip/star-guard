@@ -55,7 +55,7 @@ Deno.serve(async (req) => {
     }
   }
   const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
-  const ipPepper = Deno.env.get("RATE_LIMIT_PEPPER");
+  const ipPepper = Deno.env.get("RATE_LIMIT_PEPPER") ?? Deno.env.get("IP_PEPPER");
   if (!supabaseUrl || !serviceKey || !turnstileSecret || !ipPepper) {
     return json({ error: "Server is not configured" }, 503);
   }
