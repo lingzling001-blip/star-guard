@@ -92,8 +92,20 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { SUPABASE_URL, SUPABASE_ANON_KEY, TURNSTILE_SITE_KEY, isBackendConfigured } from "./supabase-config.js";
 const supabase = isBackendConfigured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 let turnstileToken = "";
+let turnstileWidgetId = null;
 window.onTurnstileSuccess = token => { turnstileToken = token; };
-window.onTurnstileApiReady = () => { if (isBackendConfigured && window.turnstile) window.turnstile.render("#turnstileContainer", { sitekey: TURNSTILE_SITE_KEY, callback: window.onTurnstileSuccess, "expired-callback": () => { turnstileToken = ""; } }); };
+function ensureTurnstile() {
+  if (!isBackendConfigured || turnstileWidgetId !== null || !window.turnstile) return;
+  turnstileWidgetId = window.turnstile.render("#turnstileContainer", {
+    sitekey: TURNSTILE_SITE_KEY,
+    callback: window.onTurnstileSuccess,
+    "expired-callback": () => { turnstileToken = ""; },
+    "error-callback": () => { turnstileToken = ""; toast("验证码加载失败，请刷新页面后重试。"); },
+  });
+}
+window.onTurnstileApiReady = () => {
+  if (document.getElementById("submit")?.classList.contains("active")) ensureTurnstile();
+};
 const turnstileScript = document.createElement("script"); turnstileScript.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileApiReady&render=explicit"; turnstileScript.async = true; turnstileScript.defer = true; document.head.appendChild(turnstileScript);
 const KEY='star_guard_demo_reports_v1';
 let reports=[];
@@ -101,7 +113,7 @@ try{const parsed=JSON.parse(localStorage.getItem(KEY)||'[]');reports=Array.isArr
 const $=id=>document.getElementById(id);
 function toast(message){const el=$('toast');el.textContent=message;el.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.hidden=true,2800)}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(reports));render()}catch{toast('浏览器存储空间不足，数据未能保存。')}}
-function show(id){document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.view===id));if(id==='archive'||id==='admin')render();window.scrollTo({top:0,behavior:'smooth'})}
+function show(id){document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.view===id));if(id==='submit')ensureTurnstile();if(id==='archive'||id==='admin')render();window.scrollTo({top:0,behavior:'smooth'})}
 window.show=show;
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>show(btn.dataset.view)));
 function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -109,7 +121,49 @@ function validPublicUrl(raw){try{const u=new URL(raw);return ['http:','https:'].
 function statusClass(s){return s==='已复核'?'status-ok':s==='待复核'?'status-wait':'status-other'}
 function recordMarkup(r,admin=false){return '<article class="record"><div class="record-top"><div class="record-title">'+esc(r.platform)+' · '+esc(r.category)+'</div><span class="status '+statusClass(r.status)+'">'+esc(r.status)+'</span></div><div class="record-meta">'+esc(r.created)+' · <a href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">打开原始公开链接 ↗</a></div><div class="record-desc">'+esc(r.description)+'</div>'+(r.source?'<div class="record-meta">补充来源：'+esc(r.source)+'</div>':'')+(admin?'<div class="form-actions"><button class="btn btn-small" onclick="review('+Number(r.id)+',\'已复核\')">标记已复核</button><button class="btn btn-small" onclick="review('+Number(r.id)+',\'需补充\')">需补充</button><button class="btn btn-small btn-danger" onclick="review('+Number(r.id)+',\'不予收录\')">不予收录</button></div>':'')+'</article>'}
 async function getSubmitErrorMessage(error){const response=error?.context;if(response&&typeof response.json==='function'){try{const payload=await response.json();if(payload?.error){return payload.error+(payload.code?'（'+payload.code+'）':'')}}catch{}}return error?.message||'提交失败，请稍后重试。'}
-$('reportForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabase){toast('后端尚未配置：请先填写 supabase-config.js。');return}if(!turnstileToken){toast('请先完成反垃圾验证。');return}const f=new FormData(e.currentTarget);const {data,error}=await supabase.functions.invoke('submit-report',{body:{platform:f.get('platform'),category:f.get('category'),content_url:String(f.get('url')||'').trim(),description:String(f.get('description')||'').trim(),source_note:String(f.get('source')||'').trim(),turnstile_token:turnstileToken,website:String(f.get('website')||'')}});if(error||!data?.ok){toast(data?.error||await getSubmitErrorMessage(error));return}e.currentTarget.reset();turnstileToken='';if(window.turnstile)window.turnstile.reset();toast('线索已安全提交，等待管理员审核。')});
+function resetTurnstile() {
+  turnstileToken = "";
+  if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+}
+$('reportForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.currentTarget;
+  const submitButton = form.querySelector('button[type="submit"]');
+  const originalLabel = submitButton.textContent;
+  if (!supabase) { toast('后端尚未配置：请先填写 supabase-config.js。'); return; }
+  if (!turnstileToken) { toast('请先完成反垃圾验证。'); return; }
+  submitButton.disabled = true;
+  submitButton.textContent = '正在提交…';
+  try {
+    const f = new FormData(form);
+    const { data, error } = await supabase.functions.invoke('submit-report', {
+      body: {
+        platform: f.get('platform'),
+        category: f.get('category'),
+        content_url: String(f.get('url') || '').trim(),
+        description: String(f.get('description') || '').trim(),
+        source_note: String(f.get('source') || '').trim(),
+        turnstile_token: turnstileToken,
+        website: String(f.get('website') || ''),
+      },
+    });
+    if (error || !data?.ok) {
+      toast(data?.error || await getSubmitErrorMessage(error));
+      resetTurnstile();
+      return;
+    }
+    form.reset();
+    resetTurnstile();
+    toast('线索已安全提交，等待管理员审核。');
+  } catch (error) {
+    console.error('Submission failed:', error);
+    toast('网络请求失败，请检查网络后重试。');
+    resetTurnstile();
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = originalLabel;
+  }
+});
 const statusNames={pending:'待审核',needs_more_info:'需补充',verified:'已核验',rejected:'已驳回',removed:'已移除'};
 let adminUser=null;
 async function loadAdmin(){if(!supabase){toast('请先配置 Supabase 项目参数。');return}const {data:{user},error:authError}=await supabase.auth.getUser();if(authError||!user){$('adminLoginCard').hidden=false;$('adminPanel').hidden=true;return}if(user.app_metadata?.star_guard_role!=='admin'){await supabase.auth.signOut();toast('该账号没有管理员权限。');return}adminUser=user;$('adminLoginCard').hidden=true;$('adminPanel').hidden=false;$('adminIdentity').textContent=user.email+' · 管理员';await refreshAdmin()}
