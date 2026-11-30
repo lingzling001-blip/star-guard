@@ -29,11 +29,17 @@
 ```bash
 supabase login
 supabase link --project-ref YOUR_PROJECT_REF
-supabase secrets set SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY TURNSTILE_SECRET_KEY=YOUR_TURNSTILE_SECRET RATE_LIMIT_PEPPER=YOUR_LONG_RANDOM_SECRET ALLOWED_ORIGIN=https://lingzling001-blip.github.io
+supabase secrets set TURNSTILE_SECRET_KEY=YOUR_TURNSTILE_SECRET RATE_LIMIT_PEPPER=YOUR_LONG_RANDOM_SECRET ALLOWED_ORIGIN=https://lingzling001-blip.github.io
 supabase functions deploy submit-report --no-verify-jwt
 ```
 
-Supabase 平台会提供 `SUPABASE_URL`。Edge Function 使用 service role key 写入数据库；它只存在于 Supabase 服务端 secrets，不能放进前端。
+Supabase 平台会自动提供 `SUPABASE_URL` 和服务端数据库密钥（旧版 `SUPABASE_SERVICE_ROLE_KEY`，或新版 `SUPABASE_SECRET_KEYS`）。不要尝试用 `supabase secrets set` 创建任何 `SUPABASE_` 前缀变量；该前缀由平台保留。Edge Function 只在服务器端读取这些自动注入的密钥，绝不能放进前端。你只需要手动设置上面命令中的三个自定义变量。
+
+#### Turnstile 密钥排错
+- Cloudflare 的 Site Key 是公开值，放在 `supabase-config.js` 的 `TURNSTILE_SITE_KEY`。
+- Cloudflare 的 Secret Key 是私密值，只放在 Supabase Edge Function Secrets 的 `TURNSTILE_SECRET_KEY`。
+- 两者不能互换。若函数日志出现 `invalid-input-secret`，请在 Cloudflare 对应的 Turnstile widget 中复制 Secret Key，并在 Supabase 项目中编辑 `TURNSTILE_SECRET_KEY` 的值后保存；无需重新部署函数。
+- 切勿把 Secret Key、service-role/secret key 发到聊天或提交到 GitHub。
 
 ### 5. 创建管理员账号
 在 Supabase Dashboard → Authentication → Users 中邀请或创建管理员账号。然后在 SQL Editor 执行下面语句，把邮箱替换为你的管理员邮箱：
