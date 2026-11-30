@@ -43,7 +43,17 @@ Deno.serve(async (req) => {
   if (origin && origin !== allowedOrigin) return json({ error: "Origin not allowed" }, 403);
 
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  // Supabase injects the legacy service-role key. New projects may also expose
+  // named secret keys through SUPABASE_SECRET_KEYS; support both formats.
+  let serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (!serviceKey) {
+    try {
+      const secretKeys = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+      serviceKey = secretKeys.default;
+    } catch {
+      console.error("Unable to parse SUPABASE_SECRET_KEYS");
+    }
+  }
   const turnstileSecret = Deno.env.get("TURNSTILE_SECRET_KEY");
   const ipPepper = Deno.env.get("RATE_LIMIT_PEPPER");
   if (!supabaseUrl || !serviceKey || !turnstileSecret || !ipPepper) {
@@ -76,14 +86,43 @@ Deno.serve(async (req) => {
   const forwardedIp = req.headers.get("cf-connecting-ip") ?? req.headers.get("x-real-ip") ?? "";
   if (!forwardedIp) return json({ error: "Unable to verify request origin" }, 400);
 
-  const captcha = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ secret: turnstileSecret, response: token, remoteip: forwardedIp }),
-  });
-  if (!captcha.ok) return json({ error: "Verification service unavailable" }, 503);
-  const captchaResult = await captcha.json();
-  if (!captchaResult.success) return json({ error: "Verification failed; please try again" }, 403);
+  let captcha: Response;
+  try {
+    captcha = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ secret: turnstileSecret, response: token, remoteip: forwardedIp }),
+    });
+  } catch (error) {
+    console.error("Turnstile verification request failed:", error);
+    return json({ error: "Verification service unavailable", code: "turnstile-network-error" }, 503);
+  }
+
+  let captchaResult: { success?: boolean; "error-codes"?: string[] };
+  try {
+    captchaResult = await captcha.json();
+  } catch (error) {
+    console.error("Turnstile returned a non-JSON response:", error);
+    return json({ error: "Verification service returned an invalid response" }, 503);
+  }
+
+  const turnstileErrors = Array.isArray(captchaResult["error-codes"])
+    ? captchaResult["error-codes"]
+    : [];
+  if (!captcha.ok) {
+    console.error("Turnstile verification HTTP error:", captcha.status, turnstileErrors);
+    if (turnstileErrors.includes("invalid-input-secret")) {
+      return json({
+        error: "Cloudflare Turnstile secret is invalid. Check TURNSTILE_SECRET_KEY in Supabase Edge Function Secrets.",
+        code: "invalid-input-secret",
+      }, 503);
+    }
+    return json({ error: "Verification service unavailable", code: turnstileErrors[0] ?? "turnstile-http-error" }, 503);
+  }
+  if (!captchaResult.success) {
+    console.warn("Turnstile verification rejected the token:", turnstileErrors);
+    return json({ error: "Verification failed; please refresh the page and try again", code: turnstileErrors[0] ?? "verification-failed" }, 403);
+  }
 
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { autoRefreshToken: false, persistSession: false },
