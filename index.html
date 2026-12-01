@@ -45,11 +45,11 @@ main{max-width:1160px;margin:auto;padding:34px 24px 76px}.view{display:none;anim
 <main>
 <section id="home" class="view active">
  <div class="hero"><div class="eyebrow">A STAR WORTH PROTECTING</div><h2>让事实被看见，<br>让热爱有边界。</h2><p>一个用于整理公开内容、核对事实与查找平台官方维权渠道的粉丝自发项目。以事实为依据，以理性为准则，不组织围攻，不侵犯他人隐私。</p><div class="hero-actions"><button class="btn btn-primary" onclick="show('submit')">＋ 提交公开线索</button><button class="btn" onclick="show('guide')">查看官方渠道 ↗</button><span class="tag">✦ 理性记录 · 尊重事实</span></div></div>
- <div class="stats"><div class="stat"><div class="stat-label">本机演示待复核</div><div class="stat-value" id="pendingCount">0</div><div class="stat-foot">当前设备的演示数据</div></div><div class="stat"><div class="stat-label">本机演示已复核</div><div class="stat-value" id="verifiedCount">0</div><div class="stat-foot">不代表平台认定违规</div></div><div class="stat"><div class="stat-label">官方平台入口</div><div class="stat-value">03</div><div class="stat-foot">微博 · 抖音 · 小红书</div></div></div>
+ <div class="stats"><div class="stat"><div class="stat-label">公开已核验线索</div><div class="stat-value" id="pendingCount">0</div><div class="stat-foot">来自 Supabase 云端数据库</div></div><div class="stat"><div class="stat-label">最近更新的已核验线索</div><div class="stat-value" id="verifiedCount">0</div><div class="stat-foot">审核结果以数据库记录为准</div></div><div class="stat"><div class="stat-label">官方平台入口</div><div class="stat-value">03</div><div class="stat-foot">微博 · 抖音 · 小红书</div></div></div>
  <div class="section-head"><div><h2>快速入口</h2><p>选择你需要的服务</p></div></div>
  <div class="quick-grid">
   <article class="quick-card"><div class="quick-icon">＋</div><h3>提交公开线索</h3><p>提交具体公开页面链接与待核实事实，帮助整理信息来源。</p><button class="btn btn-small" onclick="show('submit')">开始提交 →</button></article>
-  <article class="quick-card"><div class="quick-icon">⌕</div><h3>查看线索档案</h3><p>查看本地演示中已复核的条目，了解线索整理情况。</p><button class="btn btn-small" onclick="show('archive')">查看档案 →</button></article>
+  <article class="quick-card"><div class="quick-icon">⌕</div><h3>查看线索档案</h3><p>查看管理员审核通过并公开展示的线索记录。</p><button class="btn btn-small" onclick="show('archive')">查看档案 →</button></article>
   <article class="quick-card"><div class="quick-icon">↗</div><h3>官方举报指南</h3><p>前往平台官方入口，由权利人或授权代理人依法依规提交。</p><button class="btn btn-small" onclick="show('guide')">查看指南 →</button></article>
  </div>
  <div class="notice"><strong>使用原则：</strong>仅针对具体公开内容进行事实核验。不公开私人身份信息，不推测账号背后身份，不组织批量举报、骚扰或刷量。一般观点分歧与批评不应仅因立场不同而被举报。</div>
@@ -66,7 +66,7 @@ main{max-width:1160px;margin:auto;padding:34px 24px 76px}.view{display:none;anim
  </form></div>
 </section>
 <section id="archive" class="view">
- <div class="page-head"><h2 class="page-title">线索档案</h2><p class="page-intro">仅展示本机演示数据中已复核的条目；复核不等于平台或司法机构认定违规。</p></div>
+ <div class="page-head"><h2 class="page-title">线索档案</h2><p class="page-intro">展示管理员在云端数据库中标记为「已核验」的公开线索；核验不等于平台或司法机构认定违规。</p></div>
  <div class="toolbar"><input class="search" id="archiveSearch" type="search" placeholder="搜索平台、类别或说明…" aria-label="搜索档案"><select id="archivePlatform" aria-label="按平台筛选"><option value="">全部平台</option><option>微博</option><option>抖音</option><option>小红书</option><option>其他</option></select></div>
  <div class="card" id="archiveList"></div>
 </section>
@@ -80,8 +80,8 @@ main{max-width:1160px;margin:auto;padding:34px 24px 76px}.view{display:none;anim
  <div class="notice"><strong>请注意：</strong>不要虚构事实或重复恶意投诉。一般观点分歧、合理批评与负面评价，不应仅因不喜欢而举报。遇到紧急人身威胁，请优先联系当地执法或紧急服务。</div>
 </section>
 <section id="admin" class="view">
- <div class="page-head"><h2 class="page-title">审核工作台</h2><p class="page-intro">仅用于本机演示数据的状态整理。</p></div>
- <div class="card" id="adminLoginCard"><form id="adminLoginForm"><div class="field"><label for="adminEmail">管理员邮箱</label><input id="adminEmail" type="email" autocomplete="username" required></div><div class="field"><label for="adminPassword">密码</label><input id="adminPassword" type="password" autocomplete="current-password" required></div><button class="btn btn-primary" type="submit">安全登录</button><p class="help">仅限已在 Supabase Auth 中创建并由站点所有者授予管理员角色的账号。</p></form></div>
+ <div class="page-head"><h2 class="page-title">审核工作台</h2><p class="page-intro">审核结果实时写入 Supabase 云端数据库，并记录审核日志。</p></div>
+ <div class="card" id="adminLoginCard"><form id="adminLoginForm"><div class="field"><label for="adminEmail">管理员邮箱</label><input id="adminEmail" type="email" autocomplete="username" required></div><div class="field"><label for="adminPassword">密码</label><input id="adminPassword" type="password" autocomplete="current-password" required></div><button class="btn btn-primary" type="submit">安全登录</button><p class="help">仅限已获授权的管理员账号。审核操作将保存到云端数据库。</p></form></div>
  <div id="adminPanel" hidden><div class="row" style="display:flex;justify-content:space-between;gap:12px;margin:14px 0"><span id="adminIdentity" class="tag">已登录</span><button class="btn btn-small" id="adminSignOut" type="button">退出登录</button></div><div class="toolbar"><input class="search" id="adminSearch" type="search" placeholder="搜索线索…" aria-label="搜索线索"><select id="adminStatus" aria-label="筛选状态"><option value="">全部状态</option><option value="pending">待审核</option><option value="needs_more_info">需补充</option><option value="verified">已核验</option><option value="rejected">已驳回</option><option value="removed">已移除</option></select><button class="btn btn-small" id="refreshAdmin" type="button">刷新</button></div><div class="card" id="adminList"></div><h3 style="color:var(--gold2);margin-top:24px">审核日志</h3><div class="card" id="auditList"></div></div>
 </section>
 </main>
@@ -113,7 +113,7 @@ try{const parsed=JSON.parse(localStorage.getItem(KEY)||'[]');reports=Array.isArr
 const $=id=>document.getElementById(id);
 function toast(message){const el=$('toast');el.textContent=message;el.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.hidden=true,2800)}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(reports));render()}catch{toast('浏览器存储空间不足，数据未能保存。')}}
-function show(id){document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.view===id));if(id==='submit')ensureTurnstile();if(id==='archive'||id==='admin')render();window.scrollTo({top:0,behavior:'smooth'})}
+function show(id){document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.view===id));if(id==='submit')ensureTurnstile();if(id==='archive')loadPublicArchive();if(id==='admin')render();window.scrollTo({top:0,behavior:'smooth'})}
 window.show=show;
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>show(btn.dataset.view)));
 function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -171,17 +171,20 @@ async function refreshAdmin(){if(!adminUser)return;const q=($('adminSearch').val
 $('adminLoginForm').addEventListener('submit',async e=>{e.preventDefault();if(!supabase){toast('请先配置 Supabase。');return}const {error}=await supabase.auth.signInWithPassword({email:$('adminEmail').value,password:$('adminPassword').value});if(error){toast('登录失败：'+error.message);return}await loadAdmin()});
 $('adminSignOut').addEventListener('click',async()=>{await supabase.auth.signOut();adminUser=null;$('adminPanel').hidden=true;$('adminLoginCard').hidden=false;toast('已安全退出。')});
 $('refreshAdmin').addEventListener('click',refreshAdmin);$('adminSearch').addEventListener('input',refreshAdmin);$('adminStatus').addEventListener('change',refreshAdmin);
-$('adminList').addEventListener('click',async e=>{const b=e.target.closest('[data-review]');if(!b)return;const {error}=await supabase.from('evidence_reports').update({status:b.dataset.status}).eq('id',b.dataset.review);if(error){toast('审核失败：'+error.message);return}toast('审核状态已更新，日志已记录。');await refreshAdmin()});
+$('adminList').addEventListener('click',async e=>{const b=e.target.closest('[data-review]');if(!b||!adminUser)return;const oldText=b.textContent;b.disabled=true;b.textContent='保存中…';const {data,error}=await supabase.from('evidence_reports').update({status:b.dataset.status}).eq('id',b.dataset.review).select('id,status').maybeSingle();if(error||!data){toast('审核失败：'+(error?.message||'没有更新记录，请检查管理员权限'));b.disabled=false;b.textContent=oldText;return}toast('审核状态已写入云端数据库。');await refreshAdmin();await loadPublicArchive()});
 
-function render(){
- $('pendingCount').textContent=reports.filter(r=>r.status==='待复核').length;
- $('verifiedCount').textContent=reports.filter(r=>r.status==='已复核').length;
- const q=($('archiveSearch')?.value||'').toLowerCase();const platform=$('archivePlatform')?.value||'';
- const archived=reports.filter(r=>r.status==='已复核'&&(!platform||r.platform===platform)&&[r.platform,r.category,r.description].join(' ').toLowerCase().includes(q));
- $('archiveList').innerHTML=archived.length?archived.map(r=>recordMarkup(r)).join(''):'<div class="empty"><div class="empty-icon">✧</div>暂无符合条件的已复核条目</div>';
+async function loadPublicArchive(){
+ const q=($('archiveSearch')?.value||'').trim();const platform=$('archivePlatform')?.value||'';
+ $('archiveList').innerHTML='<div class="empty">正在从云端读取已核验档案…</div>';
+ if(!supabase){$('archiveList').innerHTML='<div class="empty">云端服务暂不可用，请稍后重试。</div>';return}
+ const {data,error}=await supabase.rpc('get_public_verified_reports',{p_search:q||null,p_platform:platform||null});
+ if(error){$('archiveList').innerHTML='<div class="empty">读取云端档案失败：'+esc(error.message)+'</div>';return}
+ const rows=data||[];$('pendingCount').textContent=String(rows.length);$('verifiedCount').textContent=rows.length?new Date(rows[0].reviewed_at||rows[0].created_at).toLocaleDateString('zh-CN'):'0';
+ $('archiveList').innerHTML=rows.length?rows.map(r=>'<article class="record"><div class="record-top"><div class="record-title">'+esc(r.platform)+' · '+esc(r.category)+'</div><span class="status status-ok">已核验</span></div><div class="record-meta">'+esc(new Date(r.created_at).toLocaleString('zh-CN'))+' · <a href="'+esc(r.content_url)+'" target="_blank" rel="noopener noreferrer">打开原始公开链接 ↗</a></div><div class="record-desc">'+esc(r.description)+'</div></article>').join(''):'<div class="empty"><div class="empty-icon">✧</div>暂无已核验的公开线索</div>';
 }
-['archiveSearch','archivePlatform'].forEach(id=>$(id).addEventListener('input',render));
-render();
+function render(){loadPublicArchive()}
+['archiveSearch','archivePlatform'].forEach(id=>$(id).addEventListener('input',loadPublicArchive));
+loadPublicArchive();
 if(supabase)loadAdmin();
 </script>
 </body></html>
