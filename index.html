@@ -42,7 +42,7 @@ main{max-width:1160px;margin:auto;padding:34px 24px 76px}.view{display:none;anim
 <header class="topbar"><div class="top-inner">
  <div class="brand"><div class="brand-mark" aria-hidden="true">✦</div><div><div class="brand-name">星光守护站</div><div class="brand-sub">STAR GUARD · WANG LUJIE</div></div></div>
  <nav aria-label="主导航">
-  <button class="tab active" data-view="home">首页</button><button class="tab" data-view="submit">提交线索</button><button class="tab" data-view="archive">线索档案</button><button class="tab" data-view="guide">举报指南</button><button class="tab" data-view="admin">审核工作台</button>
+  <button class="tab active" data-view="home">首页</button><button class="tab" data-view="submit">提交线索</button><button class="tab" data-view="archive">线索档案</button><button class="tab" data-view="guide">举报指南</button><button class="tab" data-view="connect">账号授权</button><button class="tab" data-view="admin">审核工作台</button>
  </nav>
 </div></header>
 <main>
@@ -105,6 +105,19 @@ main{max-width:1160px;margin:auto;padding:34px 24px 76px}.view{display:none;anim
   <p class="official-note" id="helperHint">普通用户可以按平台社区规则提交内容举报；涉及个人权益的正式侵权投诉，通常需要权利人本人或获得授权的代理人提交，并提供真实权属证明。</p>
  </div>
  <div class="notice"><strong>请注意：</strong>不要虚构事实或重复恶意投诉。一般观点分歧、合理批评与负面评价，不应仅因不喜欢而举报。遇到紧急人身威胁，请优先联系当地执法或紧急服务。</div>
+</section>
+<section id="connect" class="view">
+ <div class="page-head"><h2 class="page-title">用户账号授权中心</h2><p class="page-intro">每位用户使用自己的平台账号，通过平台官方 OAuth 页面授权。星光守护站不会索取或保存平台密码。</p></div>
+ <div class="notice"><strong>重要说明：</strong>当前尚未配置通过平台审核的 OAuth 应用凭证，因此这里先展示授权入口与状态。点击平台官方授权前，请确认授权应用名称和权限范围。OAuth 登录授权不等于获得举报提交权限。</div>
+ <div class="guide-grid" style="margin-top:16px">
+  <article class="card guide-card"><div class="quick-icon">D</div><h3>抖音账号</h3><p>抖音支持网站 OAuth 2.0 授权。应用需先创建并通过审核，再配置 ClientKey、ClientSecret 和回调地址。</p><span class="status status-wait">尚未配置应用凭证</span><p style="margin-top:10px"><a href="https://open.douyin.com/" target="_blank" rel="noopener noreferrer">抖音开放平台 ↗</a></p></article>
+  <article class="card guide-card"><div class="quick-icon">W</div><h3>微博账号</h3><p>需要创建并审核通过微博开放平台应用，确认 OAuth 登录能力及回调域名。</p><span class="status status-wait">尚未配置应用凭证</span><p style="margin-top:10px"><a href="https://open.weibo.com/" target="_blank" rel="noopener noreferrer">微博开放平台 ↗</a></p></article>
+  <article class="card guide-card"><div class="quick-icon">R</div><h3>小红书账号</h3><p>开放平台目前公开说明首期提供 basic_info 基础资料授权；这不代表已开放举报接口。</p><span class="status status-wait">尚未配置应用凭证</span><p style="margin-top:10px"><a href="https://openaccount.xiaohongshu.com/" target="_blank" rel="noopener noreferrer">小红书开放平台 ↗</a></p></article>
+ </div>
+ <div class="card report-helper"><h3 style="color:var(--gold2);margin:0 0 8px">授权与隐私保护</h3>
+  <ul class="steps"><li>每位用户只授权自己的平台账号；不得共用站长账号。</li><li>平台密码只在平台官方页面输入，本站不接触密码、短信验证码或 Cookie。</li><li>OAuth access token 必须由服务端加密保存，不放进浏览器代码或 GitHub。</li><li>用户应能查看授权状态并随时解除授权；未授权用户仍可使用官方页面回退方式。</li><li>即使 OAuth 登录成功，也只有平台明确授予举报提交 scope/API 后，系统才能自动提交举报。</li></ul>
+  <p class="official-note">下一步接入需要站长在三个开放平台分别创建并通过审核的应用，提供 Client ID/Key 与 Secret 到 Supabase Edge Function Secrets（不要发在聊天或写进前端）。之后才能完成真实 OAuth 回调、token 加密存储和每用户独立授权。</p>
+ </div>
 </section>
 <section id="admin" class="view">
  <div class="page-head"><h2 class="page-title">审核工作台</h2><p class="page-intro">审核结果实时写入 Supabase 云端数据库，并记录审核日志。</p></div>
