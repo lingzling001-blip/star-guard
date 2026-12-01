@@ -120,21 +120,33 @@ main{max-width:1160px;margin:auto;padding:34px 24px 76px}.view{display:none;anim
  </div>
 </section>
 <section id="rotation" class="view">
- <div class="page-head"><h2 class="page-title">微博轮博与热转辅助</h2><p class="page-intro">创建自愿参与的微博互动任务，整理原创转发文案与参与记录。每位参与者使用自己的微博账号，在微博官方页面自行确认转发。</p></div>
- <div class="notice"><strong>合规说明：</strong>本工具不自动控制微博账号、不批量发起转发、不制造重复或虚假互动，也不承诺热转排名。微博服务协议限制未经许可的自动化行为；自动化写入功能须以微博明确授权和接口权限为前提。</div>
+ <div class="page-head"><h2 class="page-title">微博协作中心</h2><p class="page-intro">创建公开轮博任务、加入粉丝协作圈、整理原创表达建议，并在微博官方页面自行完成互动。</p></div>
+ <div class="notice"><strong>安全边界：</strong>目前已启用多人云端任务与参与记录。微博账号 OAuth 和转发 API 尚未获批接入；不会索取微博密码、保存 Cookie、自动刷量或无人值守转发。每位用户须自行打开微博并确认操作。</div>
  <div class="card report-helper">
-  <h3 style="color:var(--gold2);margin:0 0 8px">创建轮博任务</h3>
+  <h3 style="color:var(--gold2);margin:0 0 8px">用户登录 / 注册</h3>
+  <p class="official-note">使用星光守护站账号加入任务。注册后若收到 Supabase 验证邮件，请先完成邮箱验证。</p>
   <div class="helper-grid">
-   <div class="field full"><label for="rotationUrl">目标微博链接 *</label><input id="rotationUrl" type="url" placeholder="粘贴目标微博公开链接 https://..."></div>
-   <div class="field"><label for="rotationTitle">任务名称</label><input id="rotationTitle" maxlength="80" placeholder="例如：新歌宣传轮博"></div>
-   <div class="field"><label for="rotationWindow">任务时间</label><select id="rotationWindow"><option>今天</option><option>未来24小时</option><option>本周</option></select></div>
-   <div class="field full"><label for="rotationCopy">原创转发文案参考</label><textarea id="rotationCopy" maxlength="500" placeholder="请参与者结合自己的真实感受独立表达，不要复制粘贴相同内容。"></textarea></div>
+   <div class="field"><label for="rotationEmail">邮箱</label><input id="rotationEmail" type="email" autocomplete="email" placeholder="name@example.com"></div>
+   <div class="field"><label for="rotationPassword">密码</label><input id="rotationPassword" type="password" autocomplete="new-password" minlength="8" placeholder="至少 8 位"></div>
   </div>
-  <div class="form-actions"><button class="btn btn-primary" id="createRotation" type="button">创建任务</button><button class="btn" id="copyRotation" type="button">复制文案参考</button></div>
-  <p class="official-note">任务创建后仅在本浏览器展示。当前尚未接入微博官方任务/转发 API，也不会自动发布或转发。</p>
+  <div class="form-actions"><button class="btn btn-primary" id="rotationSignUp" type="button">注册账号</button><button class="btn" id="rotationSignIn" type="button">登录</button><button class="btn" id="rotationSignOut" type="button" hidden>退出登录</button><span class="tag" id="rotationIdentity">未登录</span></div>
  </div>
- <div class="section-head"><div><h2>轮博任务列表</h2><p>参与者自主打开原微博，完成后可自愿登记。</p></div></div>
- <div class="card" id="rotationList"><div class="empty">暂无轮博任务。可以先创建一个任务。</div></div>
+ <div class="card report-helper">
+  <h3 style="color:var(--gold2);margin:0 0 8px">创建公开轮博任务</h3>
+  <div class="helper-grid">
+   <div class="field full"><label for="rotationUrl">目标微博公开链接 *</label><input id="rotationUrl" type="url" placeholder="https://weibo.com/..."></div>
+   <div class="field"><label for="rotationTitle">任务名称 *</label><input id="rotationTitle" maxlength="100" placeholder="例如：新歌宣传协作"></div>
+   <div class="field"><label for="rotationEnd">截止日期（选填）</label><input id="rotationEnd" type="datetime-local"></div>
+   <div class="field full"><label for="rotationDescription">任务说明</label><textarea id="rotationDescription" maxlength="2000" placeholder="说明活动背景、参与方式和注意事项。请勿组织刷量、骚扰或复制相同内容。"></textarea></div>
+   <div class="field full"><label for="rotationCopy">原创文案灵感（选填）</label><textarea id="rotationCopy" maxlength="1000" placeholder="提供主题、事实或表达方向，由每位参与者自行创作。"></textarea></div>
+  </div>
+  <div class="form-actions"><button class="btn btn-primary" id="createRotation" type="button">创建云端任务</button><button class="btn" id="refreshRotation" type="button">刷新任务</button></div>
+  <p class="official-note">创建和参与需要登录。任务及参与状态存入 Supabase 云端，其他用户可在不同设备查看。</p>
+ </div>
+ <div class="section-head"><div><h2>公开协作任务</h2><p>每人独立决定是否参与；打开微博后自行完成操作，再回到这里登记。</p></div></div>
+ <div class="toolbar"><input class="search" id="rotationSearch" type="search" placeholder="搜索任务名称或说明…" aria-label="搜索轮博任务"><select id="rotationFilter" aria-label="任务状态"><option value="open">进行中的任务</option><option value="all">全部任务</option><option value="closed">已结束</option></select></div>
+ <div class="card" id="rotationList"><div class="empty">正在读取云端任务…</div></div>
+ <div class="notice"><strong>功能状态：</strong>多人云端任务、注册登录、加入/退出和完成登记已接入。微博官方 OAuth、自动转发、粉丝圈即时聊天及 AI 文案生成仍待官方权限与后续开发。</div>
 </section>
 <section id="admin" class="view">
  <div class="page-head"><h2 class="page-title">审核工作台</h2><p class="page-intro">审核结果实时写入 Supabase 云端数据库，并记录审核日志。</p></div>
@@ -170,7 +182,7 @@ try{const parsed=JSON.parse(localStorage.getItem(KEY)||'[]');reports=Array.isArr
 const $=id=>document.getElementById(id);
 function toast(message){const el=$('toast');el.textContent=message;el.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.hidden=true,2800)}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(reports));render()}catch{toast('浏览器存储空间不足，数据未能保存。')}}
-function show(id){document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.view===id));if(id==='submit')ensureTurnstile();if(id==='archive')loadPublicArchive();if(id==='admin')render();window.scrollTo({top:0,behavior:'smooth'})}
+function show(id){document.querySelectorAll('.view').forEach(el=>el.classList.toggle('active',el.id===id));document.querySelectorAll('.tab').forEach(el=>el.classList.toggle('active',el.dataset.view===id));if(id==='submit')ensureTurnstile();if(id==='archive')loadPublicArchive();if(id==='admin')render();if(id==='rotation')initRotation();window.scrollTo({top:0,behavior:'smooth'})}
 window.show=show;
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>show(btn.dataset.view)));
 function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -253,12 +265,19 @@ $('copyOfficialPack').addEventListener('click',async()=>{
 });
 $('openPlatformGuide').addEventListener('click',()=>window.open(officialDestinations[$('helperPlatform').value],'_blank','noopener,noreferrer'));
 $('helperPlatform').addEventListener('change',()=>{$('helperHint').textContent=$('helperPlatform').value==='抖音'?'抖音普通内容举报可在 App 内完成；正式侵权投诉请先阅读官方指引，核对权利人身份和证明材料。':$('helperPlatform').value==='小红书'?'小红书权利保护中心支持权利人及代理人提交权益投诉；普通社区违规请使用 App 内举报。':'微博可在单条内容菜单中举报；人身权益及知识产权投诉请按官方说明选择正确类别。'});
-const ROTATION_KEY='star_guard_rotation_tasks_v1';
-function readRotationTasks(){try{const v=JSON.parse(localStorage.getItem(ROTATION_KEY)||'[]');return Array.isArray(v)?v:[]}catch{return []}}
-function renderRotationTasks(){const tasks=readRotationTasks();$('rotationList').innerHTML=tasks.length?tasks.map((t,i)=>'<article class="record"><div class="record-top"><b>'+esc(t.title||'微博轮博任务')+'</b><span class="status status-wait">'+esc(t.window)+'</span></div><div class="record-meta"><a href="'+esc(t.url)+'" target="_blank" rel="noopener noreferrer">打开目标微博 ↗</a> · 创建于 '+esc(t.created)+'</div><div class="record-desc">'+esc(t.copy||'暂无文案参考')+'</div><div class="form-actions"><button class="btn btn-small" data-open-rotation="'+i+'">打开微博</button><button class="btn btn-small" data-copy-rotation="'+i+'">复制文案</button><button class="btn btn-small" data-join-rotation="'+i+'">登记我已参与</button></div><div class="record-meta">自愿参与登记：'+Number(t.participants||0)+' 人</div></article>').join(''):'<div class="empty">暂无轮博任务。可以先创建一个任务。</div>'}
-$('createRotation').addEventListener('click',()=>{const url=$('rotationUrl').value.trim();if(!validPublicUrl(url)||!/(weibo\.com|weibo\.cn|t\.cn)/i.test(new URL(url).hostname)){toast('请填写有效的微博公开链接。');return}const tasks=readRotationTasks();tasks.unshift({url,title:$('rotationTitle').value.trim(),window:$('rotationWindow').value,copy:$('rotationCopy').value.trim(),created:new Date().toLocaleString('zh-CN'),participants:0});localStorage.setItem(ROTATION_KEY,JSON.stringify(tasks));$('rotationUrl').value='';$('rotationTitle').value='';renderRotationTasks();toast('轮博任务已创建（当前仅保存在本机）。')});
-$('copyRotation').addEventListener('click',async()=>{const value=$('rotationCopy').value.trim();if(!value){toast('请先填写文案参考。');return}try{await navigator.clipboard.writeText(value);toast('文案参考已复制，请参与者独立改写。')}catch{toast('复制失败，请检查浏览器权限。')}});
-$('rotationList').addEventListener('click',async e=>{const open=e.target.closest('[data-open-rotation]'),copy=e.target.closest('[data-copy-rotation]'),join=e.target.closest('[data-join-rotation]');const idx=Number((open||copy||join)?.dataset.openRotation??(copy?.dataset.copyRotation)??(join?.dataset.joinRotation));if(!Number.isInteger(idx))return;const tasks=readRotationTasks();const t=tasks[idx];if(!t)return;if(open)window.open(t.url,'_blank','noopener,noreferrer');if(copy){if(!t.copy){toast('该任务没有文案参考。');return}try{await navigator.clipboard.writeText(t.copy);toast('文案已复制，请自行调整后发布。')}catch{toast('复制失败。')}}if(join){t.participants=Number(t.participants||0)+1;localStorage.setItem(ROTATION_KEY,JSON.stringify(tasks));renderRotationTasks();toast('已登记参与。请确认你已在微博完成真实操作。')}});
+let rotationUser=null;
+let rotationChannel=null;
+function rotationAuthReady(user){rotationUser=user||null;$('rotationIdentity').textContent=user?(user.email||'已登录'):'未登录';$('rotationSignOut').hidden=!user;$('rotationSignIn').hidden=!!user;$('rotationSignUp').hidden=!!user;$('createRotation').disabled=!user;renderRotationTasks()}
+async function initRotation(){if(!supabase){$('rotationList').innerHTML='<div class="empty">云端服务未配置。</div>';return}const {data:{user}}=await supabase.auth.getUser();rotationAuthReady(user);if(rotationChannel)supabase.removeChannel(rotationChannel);rotationChannel=supabase.channel('rotation-campaign-updates').on('postgres_changes',{event:'*',schema:'public',table:'rotation_campaigns'},()=>renderRotationTasks()).on('postgres_changes',{event:'*',schema:'public',table:'rotation_members'},()=>renderRotationTasks()).subscribe()}
+async function renderRotationTasks(){if(!supabase)return;const list=$('rotationList');list.innerHTML='<div class="empty">正在读取云端任务…</div>';let query=supabase.from('rotation_campaigns').select('id,owner_id,title,target_url,description,copy_prompt,starts_at,ends_at,status,created_at').order('created_at',{ascending:false}).limit(100);const filter=$('rotationFilter')?.value||'open';if(filter!=='all')query=query.eq('status',filter);const term=($('rotationSearch')?.value||'').trim();if(term)query=query.or('title.ilike.%'+term+'%,description.ilike.%'+term+'%');const {data:campaigns,error}=await query;if(error){list.innerHTML='<div class="empty">读取任务失败：'+esc(error.message)+'</div>';return}if(!campaigns?.length){list.innerHTML='<div class="empty">暂无任务。登录后可以创建第一个协作任务。</div>';return}const ids=campaigns.map(c=>c.id);const [memberships,counts]=await Promise.all([rotationUser?supabase.from('rotation_members').select('campaign_id,status').eq('user_id',rotationUser.id).in('campaign_id',ids):Promise.resolve({data:[]}),Promise.all(ids.map(id=>supabase.from('rotation_members').select('id',{count:'exact',head:true}).eq('campaign_id',id)))]);const mine=new Map((memberships.data||[]).map(m=>[m.campaign_id,m.status]));list.innerHTML=campaigns.map((c,i)=>{const status=mine.get(c.id),count=counts[i]?.count||0;return '<article class="record"><div class="record-top"><div class="record-title">'+esc(c.title)+'</div><span class="status '+(c.status==='open'?'status-ok':'status-wait')+'">'+(c.status==='open'?'进行中':'已结束')+'</span></div><div class="record-meta">创建于 '+esc(new Date(c.created_at).toLocaleString('zh-CN'))+' · 参与 '+count+' 人'+(c.ends_at?' · 截止 '+esc(new Date(c.ends_at).toLocaleString('zh-CN')):'')+'</div><div class="record-desc">'+esc(c.description||'暂无任务说明')+'</div>'+(c.copy_prompt?'<div class="notice"><strong>原创表达灵感：</strong>'+esc(c.copy_prompt)+'</div>':'')+'<div class="form-actions"><a class="btn btn-small" href="'+esc(c.target_url)+'" target="_blank" rel="noopener noreferrer">打开原微博 ↗</a>'+(status==='joined'?'<button class="btn btn-small" data-complete="'+c.id+'">登记已参与</button><button class="btn btn-small" data-leave="'+c.id+'">退出任务</button>':status==='completed'?'<span class="tag">已登记参与</span><button class="btn btn-small" data-leave="'+c.id+'">撤回参与</button>':(rotationUser&&c.status==='open'?'<button class="btn btn-small btn-primary" data-join="'+c.id+'">加入任务</button>':'') )+(rotationUser&&c.owner_id===rotationUser.id&&c.status==='open'?'<button class="btn btn-small btn-danger" data-close="'+c.id+'">结束任务</button>':'')+'</div></article>'}).join('')}
+async function rotationAction(promise,success){const {error}=await promise;if(error){toast('操作失败：'+error.message);return false}toast(success);await renderRotationTasks();return true}
+$('rotationSignUp').addEventListener('click',async()=>{if(!supabase){toast('云端服务未配置。');return}const email=$('rotationEmail').value.trim(),password=$('rotationPassword').value;if(!email||password.length<8){toast('请输入有效邮箱和至少 8 位密码。');return}const {data,error}=await supabase.auth.signUp({email,password});if(error){toast('注册失败：'+error.message);return}if(data.session){rotationAuthReady(data.user);toast('注册成功，已登录。')}else toast('注册请求已提交，请先查收验证邮件，再回来登录。')});
+$('rotationSignIn').addEventListener('click',async()=>{if(!supabase)return;const {data,error}=await supabase.auth.signInWithPassword({email:$('rotationEmail').value.trim(),password:$('rotationPassword').value});if(error){toast('登录失败：'+error.message);return}rotationAuthReady(data.user);toast('登录成功。')});
+$('rotationSignOut').addEventListener('click',async()=>{await supabase.auth.signOut();rotationAuthReady(null);toast('已退出登录。')});
+$('createRotation').addEventListener('click',async()=>{if(!rotationUser){toast('请先登录或注册。');return}const url=$('rotationUrl').value.trim(),title=$('rotationTitle').value.trim(),description=$('rotationDescription').value.trim(),copy=$('rotationCopy').value.trim(),end=$('rotationEnd').value;if(!validPublicUrl(url)||!/(^|\\.)weibo\\.(com|cn)$/i.test(new URL(url).hostname)&&!/^t\\.cn$/i.test(new URL(url).hostname)){toast('请填写有效的微博公开链接。');return}if(title.length<3){toast('任务名称至少 3 个字。');return}const payload={owner_id:rotationUser.id,title,target_url:url,description,copy_prompt:copy,ends_at:end?new Date(end).toISOString():null};const {error}=await supabase.from('rotation_campaigns').insert(payload);if(error){toast('创建失败：'+error.message);return}$('rotationUrl').value='';$('rotationTitle').value='';$('rotationDescription').value='';$('rotationCopy').value='';toast('云端任务创建成功，其他用户现在可以看到。');await renderRotationTasks()});
+$('refreshRotation').addEventListener('click',renderRotationTasks);
+$('rotationSearch').addEventListener('input',renderRotationTasks);$('rotationFilter').addEventListener('change',renderRotationTasks);
+$('rotationList').addEventListener('click',async e=>{const b=e.target.closest('[data-join],[data-complete],[data-leave],[data-close]');if(!b)return;if(!rotationUser){toast('请先登录。');return}const id=b.dataset.join||b.dataset.complete||b.dataset.leave||b.dataset.close;if(b.dataset.join){await rotationAction(supabase.from('rotation_members').insert({campaign_id:id,user_id:rotationUser.id,status:'joined'}),'已加入任务。请打开原微博并自主决定是否参与。')}if(b.dataset.complete){await rotationAction(supabase.from('rotation_members').update({status:'completed',completed_at:new Date().toISOString()}).eq('campaign_id',id).eq('user_id',rotationUser.id),'已登记完成。此记录为用户自述，不代表平台核验。')}if(b.dataset.leave){await rotationAction(supabase.from('rotation_members').delete().eq('campaign_id',id).eq('user_id',rotationUser.id),'已退出任务。')}if(b.dataset.close){await rotationAction(supabase.from('rotation_campaigns').update({status:'closed'}).eq('id',id).eq('owner_id',rotationUser.id),'任务已结束。')}});
 function render(){loadPublicArchive()}
 ['archiveSearch','archivePlatform'].forEach(id=>$(id).addEventListener('input',loadPublicArchive));
 loadPublicArchive();
