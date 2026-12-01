@@ -80,9 +80,19 @@ main{max-width:1160px;margin:auto;padding:34px 24px 76px}.view{display:none;anim
   <article class="card guide-card"><div class="quick-icon">D</div><h3>抖音</h3><p>普通内容举报通常在抖音 App 内完成；侵权投诉需要对应权利人或授权代理人提供权属和证据材料。</p><ol class="steps"><li>视频/图文：分享→举报，选择与事实相符的理由</li><li>侵权事项：先核对官方侵权举报指引及所需材料</li><li>保存站内信、邮件或受理结果</li></ol><div class="links"><a href="https://www.douyin.com/draft/douyin_agreement/infringement_guide.html" target="_blank" rel="noopener noreferrer">抖音官方侵权举报指引 ↗</a><a href="https://sf3-cdn-tos.douyinstatic.com/obj/ies-hotsoon-draft/douyin_agreement/b94d5a1e-c676-4e99-92b5-2d5e26d2568b.html" target="_blank" rel="noopener noreferrer">抖音社区自律公约 ↗</a></div></article>
   <article class="card guide-card"><div class="quick-icon">R</div><h3>小红书</h3><p>笔记/评论/账号可先使用 App 内举报。涉及名誉、肖像、隐私、知识产权等权益投诉，官方权利保护中心支持权利人及代理人提交材料和查询进度。</p><ol class="steps"><li>普通社区违规：在笔记或账号页面使用「举报」</li><li>权益投诉：登录官方权利保护中心</li><li>按要求提交权属证明、侵权明细和证据</li></ol><div class="links"><a href="https://ipp.xiaohongshu.com/" target="_blank" rel="noopener noreferrer">小红书官方权利保护中心 ↗</a></div></article>
  </div>
+ <div class="card report-helper" id="officialApiPanel">
+  <h3 style="color:var(--gold2);margin:0 0 6px">官方授权连接状态</h3>
+  <p class="page-intro">授权 API 尚未配置。未取得平台书面授权和对应接口权限前，系统不会伪装成官方渠道或自动发送举报。</p>
+  <div class="guide-grid" style="margin-top:14px">
+   <article class="platform-path"><h3>微博</h3><p><span class="status status-wait">等待开发者应用及举报接口权限</span></p><div class="links"><a href="https://open.weibo.com/" target="_blank" rel="noopener noreferrer">微博开放平台 ↗</a></div></article>
+   <article class="platform-path"><h3>抖音</h3><p><span class="status status-wait">等待应用审核及相关接口权限</span></p><div class="links"><a href="https://open.douyin.com/" target="_blank" rel="noopener noreferrer">抖音开放平台 ↗</a></div></article>
+   <article class="platform-path"><h3>小红书</h3><p><span class="status status-wait">等待开放能力确认及授权</span></p><div class="links"><a href="https://open.xiaohongshu.com/" target="_blank" rel="noopener noreferrer">小红书开放平台 ↗</a></div></article>
+  </div>
+  <p class="official-note">当前采用安全回退：生成材料后打开平台官方举报说明/入口，由举报人登录本人账号确认提交。只有平台提供可用举报 API 且完成授权后，才会启用自动提交。</p>
+ </div>
  <div class="card report-helper">
   <h3 style="color:var(--gold2);margin:0 0 6px">官方举报材料整理助手</h3>
-  <p class="page-intro">把已核实的事实整理成清晰说明，再由你本人前往对应平台提交。本工具不会代替你提交举报，也不会自动联系平台。</p>
+  <p class="page-intro">整理已核实的事实。当前尚未连接平台举报 API；生成材料后将转到官方渠道，由你本人确认提交。</p>
   <div class="helper-grid">
    <div class="field"><label for="helperPlatform">目标平台</label><select id="helperPlatform"><option value="微博">微博</option><option value="抖音">抖音</option><option value="小红书">小红书</option></select></div>
    <div class="field"><label for="helperReporter">提交人身份</label><select id="helperReporter"><option value="普通用户，提供公开内容线索">普通用户，提供公开内容线索</option><option value="相关权利人本人">相关权利人本人</option><option value="已获书面授权的代理人">已获书面授权的代理人</option></select></div>
@@ -91,7 +101,7 @@ main{max-width:1160px;margin:auto;padding:34px 24px 76px}.view{display:none;anim
    <div class="field"><label for="helperType">涉及问题（按事实选择）</label><select id="helperType"><option>疑似违法或违反社区规则内容</option><option>疑似不实信息，尚待核实</option><option>名誉权/人格权益问题</option><option>肖像权/隐私权问题</option><option>著作权/商标权等知识产权问题</option><option>其他，需平台核查</option></select></div>
    <div class="field full"><label for="helperFacts">具体事实、上下文与证据说明</label><textarea id="helperFacts" maxlength="1800" placeholder="写明看到的具体内容、原文/时间点、上下文、可核验来源。区分事实与推测，不写私人敏感信息。"></textarea></div>
   </div>
-  <div class="form-actions"><button class="btn btn-primary" id="copyOfficialPack" type="button">复制举报说明</button><button class="btn" id="openPlatformGuide" type="button">打开对应官方入口 ↗</button></div>
+  <div class="form-actions"><button class="btn btn-primary" id="copyOfficialPack" type="button">生成举报说明</button><button class="btn" id="openPlatformGuide" type="button">打开对应官方入口 ↗</button></div>
   <p class="official-note" id="helperHint">普通用户可以按平台社区规则提交内容举报；涉及个人权益的正式侵权投诉，通常需要权利人本人或获得授权的代理人提交，并提供真实权属证明。</p>
  </div>
  <div class="notice"><strong>请注意：</strong>不要虚构事实或重复恶意投诉。一般观点分歧、合理批评与负面评价，不应仅因不喜欢而举报。遇到紧急人身威胁，请优先联系当地执法或紧急服务。</div>
