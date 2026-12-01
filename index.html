@@ -33,6 +33,9 @@ main{max-width:1160px;margin:auto;padding:34px 24px 76px}.view{display:none;anim
 [hidden]{display:none!important}
 @media(max-width:760px){.top-inner{align-items:flex-start;flex-direction:column;padding:13px 18px;gap:12px}nav{justify-content:flex-start;width:100%}main{padding:23px 16px 55px}.stats,.quick-grid,.guide-grid{grid-template-columns:1fr}.stat{padding:16px}.form-grid{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column}.hero{border-radius:20px}.hero:before{right:-30px;font-size:190px}.toolbar .search{max-width:none;flex:1 1 100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+.report-helper{margin-top:20px}.helper-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.helper-grid .field{margin:8px 0}.helper-grid .field.full{grid-column:1/-1}.helper-grid textarea{min-height:105px}.official-note{font-size:12px;color:var(--muted);margin-top:8px}.platform-path{padding:15px;border:1px solid var(--line);border-radius:14px;background:#0e1621}.platform-path h3{margin:0 0 7px;color:var(--gold2)}.platform-path p{margin:0 0 9px;color:var(--muted);font-size:12px}.platform-path .links{display:flex;gap:8px;flex-wrap:wrap}.platform-path a{font-size:12px}.steps{margin:8px 0 12px;padding-left:20px;color:#c3cbd5;font-size:12px}.steps li{margin:4px 0}
+@media(max-width:760px){.helper-grid{grid-template-columns:1fr}.helper-grid .field.full{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -73,9 +76,23 @@ main{max-width:1160px;margin:auto;padding:34px 24px 76px}.view{display:none;anim
 <section id="guide" class="view">
  <div class="page-head"><h2 class="page-title">平台官方举报指南</h2><p class="page-intro">优先使用平台内置举报或官方权利保护渠道，按事实与权利类型提交材料。</p></div>
  <div class="guide-grid">
-  <article class="card guide-card"><div class="quick-icon">W</div><h3>微博</h3><p>针对具体微博、评论或账号，可使用站内举报入口；涉及人身权益时，通过官方投诉渠道提交相应材料。</p><a href="https://service.account.weibo.com/rights/person" target="_blank" rel="noopener noreferrer">微博人身权益投诉 ↗</a><br><a href="https://service.account.weibo.com/rights/my" target="_blank" rel="noopener noreferrer">投诉进度查询 ↗</a></article>
-  <article class="card guide-card"><div class="quick-icon">D</div><h3>抖音</h3><p>可在视频、图文、评论或账号页面使用举报入口。涉及侵权时，请按平台指引提交权利证明与证据。</p><a href="https://sf3-cdn-tos.douyinstatic.com/obj/ies-hotsoon-draft/douyin_agreement/c19de4c3-1288-4136-a606-f876475ed3c0.html" target="_blank" rel="noopener noreferrer">抖音侵权举报指引 ↗</a></article>
-  <article class="card guide-card"><div class="quick-icon">R</div><h3>小红书</h3><p>权利人或经授权的代理人可通过官方权利保护中心，按权利类型提交材料并查询处理进度。</p><a href="https://ipp.xiaohongshu.com/pro" target="_blank" rel="noopener noreferrer">小红书权利保护中心 ↗</a></article>
+  <article class="card guide-card"><div class="quick-icon">W</div><h3>微博</h3><p>单条微博、评论或账号可在内容菜单中选择「投诉」。权益投诉请按实际类别选择人身权益或知识产权；不要把普通观点分歧包装成侵权。</p><ol class="steps"><li>打开具体微博，点右上角「…」→「投诉」</li><li>按页面提示选择真实、准确的投诉理由</li><li>保存提交成功页面与受理编号</li></ol><div class="links"><a href="https://kefu.weibo.com/faqdetail?id=19033" target="_blank" rel="noopener noreferrer">微博电脑端官方投诉说明 ↗</a><a href="https://kefu.weibo.com/faqdetail?id=20078" target="_blank" rel="noopener noreferrer">微博客户端投诉说明 ↗</a></div></article>
+  <article class="card guide-card"><div class="quick-icon">D</div><h3>抖音</h3><p>普通内容举报通常在抖音 App 内完成；侵权投诉需要对应权利人或授权代理人提供权属和证据材料。</p><ol class="steps"><li>视频/图文：分享→举报，选择与事实相符的理由</li><li>侵权事项：先核对官方侵权举报指引及所需材料</li><li>保存站内信、邮件或受理结果</li></ol><div class="links"><a href="https://www.douyin.com/draft/douyin_agreement/infringement_guide.html" target="_blank" rel="noopener noreferrer">抖音官方侵权举报指引 ↗</a><a href="https://sf3-cdn-tos.douyinstatic.com/obj/ies-hotsoon-draft/douyin_agreement/b94d5a1e-c676-4e99-92b5-2d5e26d2568b.html" target="_blank" rel="noopener noreferrer">抖音社区自律公约 ↗</a></div></article>
+  <article class="card guide-card"><div class="quick-icon">R</div><h3>小红书</h3><p>笔记/评论/账号可先使用 App 内举报。涉及名誉、肖像、隐私、知识产权等权益投诉，官方权利保护中心支持权利人及代理人提交材料和查询进度。</p><ol class="steps"><li>普通社区违规：在笔记或账号页面使用「举报」</li><li>权益投诉：登录官方权利保护中心</li><li>按要求提交权属证明、侵权明细和证据</li></ol><div class="links"><a href="https://ipp.xiaohongshu.com/" target="_blank" rel="noopener noreferrer">小红书官方权利保护中心 ↗</a></div></article>
+ </div>
+ <div class="card report-helper">
+  <h3 style="color:var(--gold2);margin:0 0 6px">官方举报材料整理助手</h3>
+  <p class="page-intro">把已核实的事实整理成清晰说明，再由你本人前往对应平台提交。本工具不会代替你提交举报，也不会自动联系平台。</p>
+  <div class="helper-grid">
+   <div class="field"><label for="helperPlatform">目标平台</label><select id="helperPlatform"><option value="微博">微博</option><option value="抖音">抖音</option><option value="小红书">小红书</option></select></div>
+   <div class="field"><label for="helperReporter">提交人身份</label><select id="helperReporter"><option value="普通用户，提供公开内容线索">普通用户，提供公开内容线索</option><option value="相关权利人本人">相关权利人本人</option><option value="已获书面授权的代理人">已获书面授权的代理人</option></select></div>
+   <div class="field full"><label for="helperUrl">被举报内容公开链接</label><input id="helperUrl" type="url" placeholder="粘贴原始公开内容链接 https://..."></div>
+   <div class="field"><label for="helperTime">发现时间/内容发布时间</label><input id="helperTime" placeholder="例如：2026-12-01 15:30（不确定请注明）"></div>
+   <div class="field"><label for="helperType">涉及问题（按事实选择）</label><select id="helperType"><option>疑似违法或违反社区规则内容</option><option>疑似不实信息，尚待核实</option><option>名誉权/人格权益问题</option><option>肖像权/隐私权问题</option><option>著作权/商标权等知识产权问题</option><option>其他，需平台核查</option></select></div>
+   <div class="field full"><label for="helperFacts">具体事实、上下文与证据说明</label><textarea id="helperFacts" maxlength="1800" placeholder="写明看到的具体内容、原文/时间点、上下文、可核验来源。区分事实与推测，不写私人敏感信息。"></textarea></div>
+  </div>
+  <div class="form-actions"><button class="btn btn-primary" id="copyOfficialPack" type="button">复制举报说明</button><button class="btn" id="openPlatformGuide" type="button">打开对应官方入口 ↗</button></div>
+  <p class="official-note" id="helperHint">普通用户可以按平台社区规则提交内容举报；涉及个人权益的正式侵权投诉，通常需要权利人本人或获得授权的代理人提交，并提供真实权属证明。</p>
  </div>
  <div class="notice"><strong>请注意：</strong>不要虚构事实或重复恶意投诉。一般观点分歧、合理批评与负面评价，不应仅因不喜欢而举报。遇到紧急人身威胁，请优先联系当地执法或紧急服务。</div>
 </section>
@@ -182,6 +199,20 @@ async function loadPublicArchive(){
  const rows=data||[];$('pendingCount').textContent=String(rows.length);$('verifiedCount').textContent=rows.length?new Date(rows[0].reviewed_at||rows[0].created_at).toLocaleDateString('zh-CN'):'0';
  $('archiveList').innerHTML=rows.length?rows.map(r=>'<article class="record"><div class="record-top"><div class="record-title">'+esc(r.platform)+' · '+esc(r.category)+'</div><span class="status status-ok">已核验</span></div><div class="record-meta">'+esc(new Date(r.created_at).toLocaleString('zh-CN'))+' · <a href="'+esc(r.content_url)+'" target="_blank" rel="noopener noreferrer">打开原始公开链接 ↗</a></div><div class="record-desc">'+esc(r.description)+'</div></article>').join(''):'<div class="empty"><div class="empty-icon">✧</div>暂无已核验的公开线索</div>';
 }
+const officialDestinations={
+ '微博':'https://kefu.weibo.com/faqdetail?id=19033',
+ '抖音':'https://www.douyin.com/draft/douyin_agreement/infringement_guide.html',
+ '小红书':'https://ipp.xiaohongshu.com/'
+};
+$('copyOfficialPack').addEventListener('click',async()=>{
+ const platform=$('helperPlatform').value, url=$('helperUrl').value.trim(), reporter=$('helperReporter').value, when=$('helperTime').value.trim(), type=$('helperType').value, facts=$('helperFacts').value.trim();
+ if(!url||!validPublicUrl(url)){toast('请先填写有效的公开内容链接。');return}
+ if(facts.length<10){toast('请补充至少 10 个字的具体事实和上下文。');return}
+ const pack='平台：'+platform+'\\n提交人身份：'+reporter+'\\n涉及问题：'+type+'\\n内容链接：'+url+'\\n发现/发布时间：'+(when||'未确认')+'\\n事实与上下文：\\n'+facts+'\\n\\n说明：以上为本人根据可见公开内容整理的信息，请平台核查；不确定事项已明确标注，愿按平台要求补充真实材料。';
+ try{await navigator.clipboard.writeText(pack);toast('举报说明已复制。请核对内容后自行提交。')}catch{const area=document.createElement('textarea');area.value=pack;document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();toast(ok?'举报说明已复制。':'复制失败，请检查浏览器剪贴板权限。')}
+});
+$('openPlatformGuide').addEventListener('click',()=>window.open(officialDestinations[$('helperPlatform').value],'_blank','noopener,noreferrer'));
+$('helperPlatform').addEventListener('change',()=>{$('helperHint').textContent=$('helperPlatform').value==='抖音'?'抖音普通内容举报可在 App 内完成；正式侵权投诉请先阅读官方指引，核对权利人身份和证明材料。':$('helperPlatform').value==='小红书'?'小红书权利保护中心支持权利人及代理人提交权益投诉；普通社区违规请使用 App 内举报。':'微博可在单条内容菜单中举报；人身权益及知识产权投诉请按官方说明选择正确类别。'});
 function render(){loadPublicArchive()}
 ['archiveSearch','archivePlatform'].forEach(id=>$(id).addEventListener('input',loadPublicArchive));
 loadPublicArchive();
