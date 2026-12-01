@@ -42,7 +42,7 @@ main{max-width:1160px;margin:auto;padding:34px 24px 76px}.view{display:none;anim
 <header class="topbar"><div class="top-inner">
  <div class="brand"><div class="brand-mark" aria-hidden="true">✦</div><div><div class="brand-name">星光守护站</div><div class="brand-sub">STAR GUARD · WANG LUJIE</div></div></div>
  <nav aria-label="主导航">
-  <button class="tab active" data-view="home">首页</button><button class="tab" data-view="submit">提交线索</button><button class="tab" data-view="archive">线索档案</button><button class="tab" data-view="guide">举报指南</button><button class="tab" data-view="connect">账号授权</button><button class="tab" data-view="admin">审核工作台</button>
+  <button class="tab active" data-view="home">首页</button><button class="tab" data-view="submit">提交线索</button><button class="tab" data-view="archive">线索档案</button><button class="tab" data-view="guide">举报指南</button><button class="tab" data-view="connect">账号授权</button><button class="tab" data-view="rotation">微博轮博</button><button class="tab" data-view="admin">审核工作台</button>
  </nav>
 </div></header>
 <main>
@@ -118,6 +118,23 @@ main{max-width:1160px;margin:auto;padding:34px 24px 76px}.view{display:none;anim
   <ul class="steps"><li>每位用户只授权自己的平台账号；不得共用站长账号。</li><li>平台密码只在平台官方页面输入，本站不接触密码、短信验证码或 Cookie。</li><li>OAuth access token 必须由服务端加密保存，不放进浏览器代码或 GitHub。</li><li>用户应能查看授权状态并随时解除授权；未授权用户仍可使用官方页面回退方式。</li><li>即使 OAuth 登录成功，也只有平台明确授予举报提交 scope/API 后，系统才能自动提交举报。</li></ul>
   <p class="official-note">下一步接入需要站长在三个开放平台分别创建并通过审核的应用，提供 Client ID/Key 与 Secret 到 Supabase Edge Function Secrets（不要发在聊天或写进前端）。之后才能完成真实 OAuth 回调、token 加密存储和每用户独立授权。</p>
  </div>
+</section>
+<section id="rotation" class="view">
+ <div class="page-head"><h2 class="page-title">微博轮博与热转辅助</h2><p class="page-intro">创建自愿参与的微博互动任务，整理原创转发文案与参与记录。每位参与者使用自己的微博账号，在微博官方页面自行确认转发。</p></div>
+ <div class="notice"><strong>合规说明：</strong>本工具不自动控制微博账号、不批量发起转发、不制造重复或虚假互动，也不承诺热转排名。微博服务协议限制未经许可的自动化行为；自动化写入功能须以微博明确授权和接口权限为前提。</div>
+ <div class="card report-helper">
+  <h3 style="color:var(--gold2);margin:0 0 8px">创建轮博任务</h3>
+  <div class="helper-grid">
+   <div class="field full"><label for="rotationUrl">目标微博链接 *</label><input id="rotationUrl" type="url" placeholder="粘贴目标微博公开链接 https://..."></div>
+   <div class="field"><label for="rotationTitle">任务名称</label><input id="rotationTitle" maxlength="80" placeholder="例如：新歌宣传轮博"></div>
+   <div class="field"><label for="rotationWindow">任务时间</label><select id="rotationWindow"><option>今天</option><option>未来24小时</option><option>本周</option></select></div>
+   <div class="field full"><label for="rotationCopy">原创转发文案参考</label><textarea id="rotationCopy" maxlength="500" placeholder="请参与者结合自己的真实感受独立表达，不要复制粘贴相同内容。"></textarea></div>
+  </div>
+  <div class="form-actions"><button class="btn btn-primary" id="createRotation" type="button">创建任务</button><button class="btn" id="copyRotation" type="button">复制文案参考</button></div>
+  <p class="official-note">任务创建后仅在本浏览器展示。当前尚未接入微博官方任务/转发 API，也不会自动发布或转发。</p>
+ </div>
+ <div class="section-head"><div><h2>轮博任务列表</h2><p>参与者自主打开原微博，完成后可自愿登记。</p></div></div>
+ <div class="card" id="rotationList"><div class="empty">暂无轮博任务。可以先创建一个任务。</div></div>
 </section>
 <section id="admin" class="view">
  <div class="page-head"><h2 class="page-title">审核工作台</h2><p class="page-intro">审核结果实时写入 Supabase 云端数据库，并记录审核日志。</p></div>
@@ -236,6 +253,12 @@ $('copyOfficialPack').addEventListener('click',async()=>{
 });
 $('openPlatformGuide').addEventListener('click',()=>window.open(officialDestinations[$('helperPlatform').value],'_blank','noopener,noreferrer'));
 $('helperPlatform').addEventListener('change',()=>{$('helperHint').textContent=$('helperPlatform').value==='抖音'?'抖音普通内容举报可在 App 内完成；正式侵权投诉请先阅读官方指引，核对权利人身份和证明材料。':$('helperPlatform').value==='小红书'?'小红书权利保护中心支持权利人及代理人提交权益投诉；普通社区违规请使用 App 内举报。':'微博可在单条内容菜单中举报；人身权益及知识产权投诉请按官方说明选择正确类别。'});
+const ROTATION_KEY='star_guard_rotation_tasks_v1';
+function readRotationTasks(){try{const v=JSON.parse(localStorage.getItem(ROTATION_KEY)||'[]');return Array.isArray(v)?v:[]}catch{return []}}
+function renderRotationTasks(){const tasks=readRotationTasks();$('rotationList').innerHTML=tasks.length?tasks.map((t,i)=>'<article class="record"><div class="record-top"><b>'+esc(t.title||'微博轮博任务')+'</b><span class="status status-wait">'+esc(t.window)+'</span></div><div class="record-meta"><a href="'+esc(t.url)+'" target="_blank" rel="noopener noreferrer">打开目标微博 ↗</a> · 创建于 '+esc(t.created)+'</div><div class="record-desc">'+esc(t.copy||'暂无文案参考')+'</div><div class="form-actions"><button class="btn btn-small" data-open-rotation="'+i+'">打开微博</button><button class="btn btn-small" data-copy-rotation="'+i+'">复制文案</button><button class="btn btn-small" data-join-rotation="'+i+'">登记我已参与</button></div><div class="record-meta">自愿参与登记：'+Number(t.participants||0)+' 人</div></article>').join(''):'<div class="empty">暂无轮博任务。可以先创建一个任务。</div>'}
+$('createRotation').addEventListener('click',()=>{const url=$('rotationUrl').value.trim();if(!validPublicUrl(url)||!/(weibo\.com|weibo\.cn|t\.cn)/i.test(new URL(url).hostname)){toast('请填写有效的微博公开链接。');return}const tasks=readRotationTasks();tasks.unshift({url,title:$('rotationTitle').value.trim(),window:$('rotationWindow').value,copy:$('rotationCopy').value.trim(),created:new Date().toLocaleString('zh-CN'),participants:0});localStorage.setItem(ROTATION_KEY,JSON.stringify(tasks));$('rotationUrl').value='';$('rotationTitle').value='';renderRotationTasks();toast('轮博任务已创建（当前仅保存在本机）。')});
+$('copyRotation').addEventListener('click',async()=>{const value=$('rotationCopy').value.trim();if(!value){toast('请先填写文案参考。');return}try{await navigator.clipboard.writeText(value);toast('文案参考已复制，请参与者独立改写。')}catch{toast('复制失败，请检查浏览器权限。')}});
+$('rotationList').addEventListener('click',async e=>{const open=e.target.closest('[data-open-rotation]'),copy=e.target.closest('[data-copy-rotation]'),join=e.target.closest('[data-join-rotation]');const idx=Number((open||copy||join)?.dataset.openRotation??(copy?.dataset.copyRotation)??(join?.dataset.joinRotation));if(!Number.isInteger(idx))return;const tasks=readRotationTasks();const t=tasks[idx];if(!t)return;if(open)window.open(t.url,'_blank','noopener,noreferrer');if(copy){if(!t.copy){toast('该任务没有文案参考。');return}try{await navigator.clipboard.writeText(t.copy);toast('文案已复制，请自行调整后发布。')}catch{toast('复制失败。')}}if(join){t.participants=Number(t.participants||0)+1;localStorage.setItem(ROTATION_KEY,JSON.stringify(tasks));renderRotationTasks();toast('已登记参与。请确认你已在微博完成真实操作。')}});
 function render(){loadPublicArchive()}
 ['archiveSearch','archivePlatform'].forEach(id=>$(id).addEventListener('input',loadPublicArchive));
 loadPublicArchive();
